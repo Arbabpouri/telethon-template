@@ -78,4 +78,4 @@ def _setup_logging() -> None:
 
 _setup_logging()
 
-get_logger: logging.Logger = logging.getLogger
+get_logger = logging.getLogger
