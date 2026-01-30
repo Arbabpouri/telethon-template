@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Annotated, Optional
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import (
@@ -9,9 +10,6 @@ from pydantic import (
 )
 
 
-SecretInt = Annotated[int, Field(repr=False)]
-
-
 class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(
@@ -21,8 +19,8 @@ class Settings(BaseSettings):
     )
 
     # Bot
-    session_path: SecretStr = Field(..., alias="SESSION_PATH")
-    api_id: SecretInt = Field(..., alias="API_ID")
+    session_path: Path = Field(..., alias="SESSION_PATH")
+    api_id: int = Field(..., alias="API_ID", repr=False)
     api_hash: SecretStr = Field(..., alias="API_HASH")
     bot_token: SecretStr = Field(..., alias="BOT_TOKEN")
 
@@ -31,11 +29,13 @@ class Settings(BaseSettings):
     redis_dsn: RedisDsn = Field(..., alias="REDIS_DSN")
     mongo_dsn: Optional[MongoDsn] = Field(None, alias="MONGO_DSN")
 
-    # info
-    creator_user_id: SecretInt = Field(..., alias="CREATOR_USER_ID")
-    admins: list[SecretInt] = Field(default_factory=list, alias="ADMINS")
-    log_chat: Optional[SecretInt] = Field(None, alias="SUPPORT_CHAT")
-    i18n_path: str = Field("app/bot/locales", alias="I18N_PATH")
+    # Info
+    environment: str = Field("development", alias="ENVIRONMENT")
+    log_level: str = Field("DEBUG", alias="LOG_LEVEL")
+    owner_user_id: int = Field(..., alias="OWNER_USER_ID", repr=False)
+    admins: list[int] = Field(default_factory=list, alias="ADMINS", repr=False)
+    log_chat: Optional[int] = Field(None, alias="SUPPORT_CHAT", repr=False)
+    locale_dir: Path = Field(Path("app/bot/locales"), alias="I18N_PATH")
     default_lang: str = Field("fa", alias="DEFAULT_LANG")
     languages: list[str] = Field(default_factory=lambda: ["fa"], alias="LANGUAGES")
 
