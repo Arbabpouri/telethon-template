@@ -3,7 +3,10 @@ from typing import Optional, AsyncGenerator
 from contextvars import ContextVar
 from contextlib import asynccontextmanager
 from core.settings import settings
+from core.logger import get_logger
 
+
+logger = get_logger(__name__)
 
 _translations: dict[str, gettext.GNUTranslations | gettext.NullTranslations] = {}
 
@@ -19,7 +22,7 @@ for lang in settings.languages:
         )
     
     except Exception as e:
-        
+        logger.error(f"Failed to load translation for language {lang}", exc_info=True)
         _translations[lang] = gettext.NullTranslations()
 
 
