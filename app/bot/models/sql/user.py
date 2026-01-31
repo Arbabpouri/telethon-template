@@ -5,7 +5,7 @@ from models.sql.base import BaseModelSql
 
 class UserSqlModel(BaseModelSql):
     __tablename__ = "users"
-    usert_id: Mapped[int] = mapped_column(BigInteger(), unique=True)
+    user_id: Mapped[int] = mapped_column(BigInteger(), unique=True)
     balance: Mapped[int] = mapped_column(BigInteger(), default=0)
     is_admin: Mapped[bool] = mapped_column(default=False)
     is_banned: Mapped[bool] = mapped_column(default=False)
