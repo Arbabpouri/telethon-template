@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     bot_token: SecretStr = Field(..., alias="BOT_TOKEN")
 
     # Databases
-    postgras_dsn: Optional[PostgresDsn] = Field(None, alias="POSTGRES_DSN")
+    sql_dsn: Optional[PostgresDsn] = Field(None, alias="POSTGRES_DSN")
     redis_dsn: RedisDsn = Field(..., alias="REDIS_DSN")
     mongo_dsn: Optional[MongoDsn] = Field(None, alias="MONGO_DSN")
 
