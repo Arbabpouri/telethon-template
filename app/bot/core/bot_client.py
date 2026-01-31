@@ -1,5 +1,5 @@
 from telethon import TelegramClient
-from core.settings import settings
+from app.bot.core.settings import settings
 
 class _BotClient:
 
