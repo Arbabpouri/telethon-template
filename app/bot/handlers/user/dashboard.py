@@ -1,6 +1,6 @@
 from telethon import events
 from telethon.custom import Message
-from core.clients import bot
+from app.bot.core.bot_client import bot
 from core.i18n import async_translate, _
 
 

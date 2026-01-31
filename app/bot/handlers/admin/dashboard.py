@@ -1,7 +1,7 @@
 from telethon import events
 from telethon.custom import Message
-from core.clients import bot
-from core.i18n import async_translate, _
+from app.bot.core.bot_client import bot
+from app.bot.core.i18n import async_translate, _
 
 
 @bot.on(event=events.NewMessage())
