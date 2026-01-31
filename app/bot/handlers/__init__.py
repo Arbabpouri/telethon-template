@@ -1,4 +1,4 @@
-from core.clients import bot
+from app.bot.core.bot_client import bot
 
 # middleware handlers
 
