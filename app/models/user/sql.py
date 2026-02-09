@@ -1,9 +1,9 @@
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.types import BigInteger
-from app.bot.models.sql.base import BaseModelSql
+from app.models.user.base import UserModelSchema
 
 
-class UserSqlModel(BaseModelSql):
+class UserSqlModel:
     __tablename__ = "users"
     user_id: Mapped[int] = mapped_column(BigInteger(), unique=True)
     balance: Mapped[int] = mapped_column(BigInteger(), default=0)
