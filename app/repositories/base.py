@@ -8,6 +8,7 @@ from app.models.base import DomainBase
 
 class RepoBase[TDomain, TModelOrDoc](abc.ABC):
     
+    @abc.abstractmethod
     def __init__(self):
         self.domain: Optional[type[DomainBase]] = None
         self.model: Optional[type[BaseModelSql]] = None # TODO: add MongoModel later to the Union
