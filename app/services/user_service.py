@@ -7,30 +7,30 @@ class UserService:
     def __init__(self, db_repo: UserSqlRepo = UserSqlRepo):  # TODO: add UserMongoRepo later
         self.__db_repo = db_repo
         
-    async def is_admin(self, telegram_id: int) -> bool:
-        user = await self.get_user(telegram_id=telegram_id)
+    async def is_admin(self, telegram_user_id: int) -> bool:
+        user = await self.get_user(telegram_user_id=telegram_user_id)
         return user.is_admin if user else False
     
-    async def is_banned(self, telegram_id: int) -> bool:
-        user = await self.get_user(telegram_id=telegram_id)
+    async def is_banned(self, telegram_user_id: int) -> bool:
+        user = await self.get_user(telegram_user_id=telegram_user_id)
         return user.is_banned if user else False
     
-    async def get_user(self, telegram_id: int) -> UserModelDomain | None:
-        user = await self.__db_repo.get_by_telegram_id(telegram_id=telegram_id)
+    async def get_user(self, telegram_user_id: int) -> UserModelDomain | None:
+        user = await self.__db_repo.get_by_telegram_user_id(telegram_user_id=telegram_user_id)
         return user
     
     async def add_user(
         self, 
-        telegram_id: int, 
+        telegram_user_id: int, 
         balance: Optional[int] = 0, 
         is_admin: Optional[bool] = False,
         is_banned: Optional[bool] = False
     ) -> UserModelDomain | None:
 
-        user = await self.get_user(telegram_id=telegram_id)
+        user = await self.get_user(telegram_user_id=telegram_user_id)
         if not user:
             user_domain = UserModelDomain(
-                telegram_user_id=telegram_id,
+                telegram_user_id=telegram_user_id,
                 balance=balance,
                 is_admin=is_admin,
                 is_banned=is_banned
@@ -41,19 +41,19 @@ class UserService:
         
     async def update_user(
         self,
-        telegram_id: int,
+        telegram_user_id: int,
         balance: Optional[int] = None,
         is_admin: Optional[bool] = None,
         is_banned: Optional[bool] = None,
     ) -> UserModelDomain | None:
         
-        existing_user  = await self.get_user(telegram_id=telegram_id)
+        existing_user  = await self.get_user(telegram_user_id=telegram_user_id)
         
         if not existing_user :
             return None
         
         user_domain = UserModelDomain(
-            telegram_user_id=existing_user.telegram_user_id,
+            telegram_user_id=telegram_user_id,
             balance=existing_user.balance if balance is None else balance,
             is_admin=existing_user.is_admin if is_admin is None else is_admin,
             is_banned=existing_user.is_banned if is_banned is None else is_banned,
@@ -62,8 +62,8 @@ class UserService:
         update_user_data = await self.__db_repo.update(user_domain)
         return update_user_data
         
-    async def delete_user(self, telegram_id: int) -> bool:
-        existing_user = await self.get_user(telegram_id=telegram_id)
+    async def delete_user(self, telegram_user_id: int) -> bool:
+        existing_user = await self.get_user(telegram_user_id=telegram_user_id)
         if not existing_user:
             return False
         return await self.__db_repo.delete(existing_user)
