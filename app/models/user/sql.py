@@ -1,7 +1,6 @@
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.types import BigInteger
 from app.infrastructure.db.sqlalchemy import BaseModelSql
-from app.models.user.base import UserModelDomain
 
 
 class UserSqlModel(BaseModelSql):
