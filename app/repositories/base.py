@@ -40,8 +40,6 @@ class RepoBase[TDomain, TModelOrDoc](abc.ABC):
         for base in cls.__orig_bases__:
             if (
                 hasattr(base, "__args__") and 
-                base.__args__ and 
-                len(base.__args__) == 2 and
                 hasattr(cls, "model") and
                 hasattr(cls, "domain") and
                 cls.model and
