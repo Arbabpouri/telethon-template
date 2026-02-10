@@ -1,12 +1,8 @@
-from pydantic import BaseModel
+from app.models.base import DomainBase
 
 
-class UserModelSchema(BaseModel):
-    id: int
-    user_id: int
+class UserModelDomain(DomainBase):
+    telegram_user_id: int
     balance: int
     is_admin: bool
     is_banned: bool
-
-    class Meta:
-        orm_mode = True
