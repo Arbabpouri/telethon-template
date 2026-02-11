@@ -1,6 +1,7 @@
 import abc
-from typing import Optional, AsyncGenerator
+from typing import Optional, AsyncGenerator, final
 from sqlalchemy import select, update, delete
+from sqlalchemy.ext.asyncio import AsyncSession
 from app.infrastructure.db.sqlalchemy import get_session
 from app.infrastructure.db.sqlalchemy import BaseModelSql
 from app.models.base import DomainBase
@@ -12,6 +13,10 @@ class RepoBase[TDomain, TModelOrDoc](abc.ABC):
     def __init__(self):
         self.domain: Optional[type[DomainBase]] = None
         self.model: Optional[type[BaseModelSql]] = None # TODO: add MongoModel later to the Union
+    
+    @abc.abstractmethod
+    def __get_conn(self):
+        pass
     
     @abc.abstractmethod
     async def get_all(self) -> AsyncGenerator[TDomain, None]:
@@ -60,8 +65,12 @@ class SqlRepoBase[TDomain, TModelOrDoc](RepoBase[TDomain, TModelOrDoc]):
     def __init__(self):
         super().__init__()
     
+    @final
+    def __get_conn(self) -> AsyncSession:
+        return get_session
+    
     async def get_all(self) -> AsyncGenerator[TDomain, None]:
-        async with get_session() as session:
+        async with self.__get_conn() as session:
             stmt = select(self.model)
             result = await session.execute(statement=stmt)
             items = await result.scalars().all()
@@ -69,7 +78,7 @@ class SqlRepoBase[TDomain, TModelOrDoc](RepoBase[TDomain, TModelOrDoc]):
                 yield self.domain.model_validate(item)
     
     async def get_by_id(self, id: int) -> TDomain | None:
-        async with get_session() as session:
+        async with self.__get_conn() as session:
             stmt = select(self.model).where(self.model.id == id)
             result = await session.execute(statement=stmt)
             item = await result.one_or_none()
@@ -82,7 +91,7 @@ class SqlRepoBase[TDomain, TModelOrDoc](RepoBase[TDomain, TModelOrDoc]):
     async def create(self, obj: TDomain) -> TDomain | None:
         if not isinstance(obj, self.domain):
             return None
-        async with get_session() as session:
+        async with self.__get_conn() as session:
             add_item = self.model(**obj.model_dump())
             session.add(add_item)
             await session.refresh(add_item)
@@ -91,7 +100,7 @@ class SqlRepoBase[TDomain, TModelOrDoc](RepoBase[TDomain, TModelOrDoc]):
     async def update(self, obj: TDomain) -> TDomain | None:
         if not isinstance(obj, self.domain):
             return None
-        async with get_session() as session:
+        async with self.__get_conn() as session:
             stmt = select(self.model).where(self.model.id == obj.id)
             result = await session.execute(statement=stmt)
             item = await result.one_or_none()
@@ -119,7 +128,7 @@ class SqlRepoBase[TDomain, TModelOrDoc](RepoBase[TDomain, TModelOrDoc]):
     async def delete(self, obj: TDomain) -> bool:
         if not isinstance(obj, self.domain):
             return False
-        async with get_session() as session:
+        async with self.__get_conn() as session:
             stmt = delete(self.model).where(self.model.id == obj.id)
             delete_item = await session.execute(statement=stmt)
             if delete_item.rowcount == 0:
@@ -132,6 +141,10 @@ class MongoRepoBase[TDomain, TModelOrDoc](RepoBase[TDomain, TModelOrDoc]):
     
     def __init__(self):
         super().__init__()
+        
+    @final
+    def __get_conn(self):
+        pass
     
     async def get_all(self) -> list[TDomain]:
         pass
