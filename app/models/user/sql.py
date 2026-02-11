@@ -1,4 +1,5 @@
-from sqlalchemy.orm import Mapped, mapped_column
+from typing import List
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.types import BigInteger
 from app.infrastructure.db.sqlalchemy import BaseModelSql
 
@@ -9,3 +10,7 @@ class UserSqlModel(BaseModelSql):
     balance: Mapped[int] = mapped_column(BigInteger(), default=0, nullable=False)
     is_admin: Mapped[bool] = mapped_column(default=False, nullable=False)
     is_banned: Mapped[bool] = mapped_column(default=False, nullable=False)
+    channels_joind: Mapped[List["ChannelMemberShipSqlModel"]] = relationship(back_populates="telegram_user")
+
+
+from app.models.channel.sql import ChannelMemberShipSqlModel
