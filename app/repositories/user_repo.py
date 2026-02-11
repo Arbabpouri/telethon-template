@@ -3,7 +3,6 @@ from sqlalchemy import select
 from app.models.user.sql import UserSqlModel
 from app.repositories.base import SqlRepoBase, MongoRepoBase
 from app.models.user.base import UserModelDomain
-from app.infrastructure.db.sqlalchemy import get_session
 
 class UserRepoBase(abc.ABC):
     
@@ -22,7 +21,7 @@ class UserSqlRepo(SqlRepoBase[UserModelDomain, UserSqlModel], UserRepoBase):
         super().__init__()
     
     async def get_by_telegram_user_id(self, telegram_user_id: int) -> UserModelDomain | None:
-        async with get_session() as session:
+        async with self.__get_conn() as session:
             stmt = await select(self.model).where(self.model.telegram_user_id == telegram_user_id)
             result = await session.execute(statement=stmt)
             user = await result.one_or_none()
