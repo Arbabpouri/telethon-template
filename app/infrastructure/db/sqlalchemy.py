@@ -1,4 +1,4 @@
-from typing import Type
+from typing import Type, AsyncGenerator
 from contextlib import asynccontextmanager
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
@@ -20,7 +20,7 @@ _AsyncSessionLocal: Type[AsyncSession] = sessionmaker(
 )
 
 @asynccontextmanager
-async def get_session():
+async def get_session() -> AsyncGenerator[AsyncSession]:
     async with _AsyncSessionLocal() as session:
         try:
             yield session
