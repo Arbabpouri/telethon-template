@@ -1,6 +1,5 @@
 import abc
 from sqlalchemy import select
-from app.infrastructure.db.sqlalchemy import get_session
 from app.repositories.base import SqlRepoBase, MongoRepoBase
 from app.models.channel.base import ChannelModelDomain
 from app.models.channel.sql import ChannelSqlModel
@@ -23,7 +22,7 @@ class ChannelSqlRepo(SqlRepoBase[ChannelModelDomain, ChannelSqlModel], ChannelRe
         super().__init__()
     
     async def get_by_telegram_channel_id(self, telegram_channel_id: int) -> ChannelModelDomain | None:
-        async with get_session() as session:
+        async with self.__get_conn() as session:
             stmt = await select(self.model).where(self.model.telegram_channel_id == telegram_channel_id)
             result = await session.execute(statement=stmt)
             channel = await result.one_or_none()
