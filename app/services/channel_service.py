@@ -1,11 +1,13 @@
 from typing import Optional
+from app.services.base import DbServiceBase
 from app.repositories.channel_repo import ChannelSqlRepo
 from app.models.channel.base import ChannelModelDomain
 
-class UserService:
+class ChannelService(DbServiceBase):
     
     def __init__(self, db_repo: ChannelSqlRepo = ChannelSqlRepo):  # TODO: add UserMongoRepo later
-        self.__db_repo = db_repo
+        super().__init__(db_repo=db_repo)
+        self.__db_repo: ChannelSqlRepo
     
     async def get_channel(self, telegram_channel_id: int) -> ChannelModelDomain | None:
         channel = await self.__db_repo.get_by_telegram_channel_id(telegram_channel_id=telegram_channel_id)
