@@ -1,6 +1,6 @@
 from typing import List
 from datetime import datetime, timezone
-from sqlalchemy import BigInteger, String, DateTime, ForeignKey
+from sqlalchemy import BigInteger, String, DateTime, ForeignKey, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
 from app.infrastructure.db.sqlalchemy import BaseModelSql
@@ -20,6 +20,14 @@ class ChannelSqlModel(BaseModelSql):
         server_default=func.now()
     )
     members_in_channel: Mapped[List["ChannelMemberShipSqlModel"]] = relationship(back_populates="telegram_group")
+    
+    __table_args__ = (
+        UniqueConstraint(
+            "telegram_user_id",
+            "telegram_channel_id",
+            name="uq_telegram_channel_user_id"
+        ),
+    )
 
 
 class ChannelMemberShipSqlModel(BaseModelSql):
