@@ -3,7 +3,7 @@ from app.services.base import DbServiceBase
 from app.repositories.db.channel_repo import ChannelSqlRepo
 from app.models.channel.base import ChannelModelDomain
 
-class ChannelService(DbServiceBase):
+class _ChannelService(DbServiceBase):
     
     def __init__(self, db_repo: ChannelSqlRepo = ChannelSqlRepo):  # TODO: add UserMongoRepo later
         super().__init__(db_repo=db_repo)
@@ -57,3 +57,6 @@ class ChannelService(DbServiceBase):
         if not existing_channel:
             return False
         return await self.__db_repo.delete(existing_channel)
+
+
+channel_service = _ChannelService()
