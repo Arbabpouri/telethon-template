@@ -3,7 +3,7 @@ from app.repositories.db.channel_membership_repo import ChannelMemberShipSqlRepo
 from app.services.base import DbServiceBase
 
 
-class ChannelMemberShipService(DbServiceBase):
+class _ChannelMemberShipService(DbServiceBase):
     
     def __init__(self, db_repo: ChannelMemberShipSqlRepo = ChannelMemberShipSqlRepo()):
         super().__init__(db_repo=db_repo)
@@ -51,3 +51,6 @@ class ChannelMemberShipService(DbServiceBase):
             telegram_user_id=telegram_user_id, 
             telegram_channel_ids=telegram_channel_id,
         )
+
+
+channel_membership_service = _ChannelMemberShipService()
