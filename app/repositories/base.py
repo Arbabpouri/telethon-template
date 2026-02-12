@@ -1,5 +1,5 @@
 import abc
-from typing import Optional, AsyncGenerator, final
+from typing import Optional, AsyncGenerator, Type, final
 from sqlalchemy import select, update, delete
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.infrastructure.db.sqlalchemy import get_session
@@ -11,8 +11,8 @@ class RepoBase[TDomain, TModelOrDoc](abc.ABC):
     
     @abc.abstractmethod
     def __init__(self):
-        self.domain: Optional[type[DomainBase]] = None
-        self.model: Optional[type[BaseModelSql]] = None # TODO: add MongoModel later to the Union
+        self.domain: Type[TDomain]
+        self.model: Type[TModelOrDoc]
     
     @abc.abstractmethod
     def __get_conn(self):
@@ -73,15 +73,14 @@ class SqlRepoBase[TDomain, TModelOrDoc](RepoBase[TDomain, TModelOrDoc]):
         async with self.__get_conn() as session:
             stmt = select(self.model)
             result = await session.execute(statement=stmt)
-            items = await result.scalars().all()
-            for item in items:
+            for item in result.scalars():
                 yield self.domain.model_validate(item)
     
     async def get_by_id(self, id: int) -> TDomain | None:
         async with self.__get_conn() as session:
             stmt = select(self.model).where(self.model.id == id)
             result = await session.execute(statement=stmt)
-            item = await result.one_or_none()
+            item = result.one_or_none()
             if not item:
                 return None
             item = item[0]
@@ -103,7 +102,7 @@ class SqlRepoBase[TDomain, TModelOrDoc](RepoBase[TDomain, TModelOrDoc]):
         async with self.__get_conn() as session:
             stmt = select(self.model).where(self.model.id == obj.id)
             result = await session.execute(statement=stmt)
-            item = await result.one_or_none()
+            item = result.one_or_none()
             if not item:
                 return None
             item = item[0]
