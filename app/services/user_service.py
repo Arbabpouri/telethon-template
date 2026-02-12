@@ -2,7 +2,7 @@ from typing import Optional
 from app.repositories.db.user_repo import UserSqlRepo
 from app.models.user.base import UserModelDomain
 
-class UserService:
+class _UserService:
     
     def __init__(self, db_repo: UserSqlRepo = UserSqlRepo):  # TODO: add UserMongoRepo later
         self.__db_repo = db_repo
@@ -67,3 +67,6 @@ class UserService:
         if not existing_user:
             return False
         return await self.__db_repo.delete(existing_user)
+
+
+user_service = _UserService()
