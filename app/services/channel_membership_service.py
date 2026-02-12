@@ -1,5 +1,5 @@
 from app.models.channel.base import ChannelMemberShipModelDomain
-from app.repositories.channel_membership_repo import ChannelMemberShipSqlRepo
+from app.repositories.db.channel_membership_repo import ChannelMemberShipSqlRepo
 from app.services.base import DbServiceBase
 
 
