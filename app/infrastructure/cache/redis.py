@@ -3,7 +3,7 @@ from redis.asyncio import Redis
 from app.core.settings import settings
 
 
-redis_client: Redis = Redis().from_url(settings.redis_dsn)
+redis_client = Redis().from_url(settings.redis_dsn)
 loop = asyncio.get_event_loop()
 if not loop.run_until_complete(redis_client.ping()):
     raise ConnectionError(
