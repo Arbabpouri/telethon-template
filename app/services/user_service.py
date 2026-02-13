@@ -1,6 +1,6 @@
 from typing import Optional
 from app.repositories.db.user_repo import UserSqlRepo
-from app.models.user.base import UserModelDomain
+from app.schemas.user import UserModelDomain
 
 class _UserService:
     

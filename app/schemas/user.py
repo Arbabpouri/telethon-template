@@ -1,4 +1,4 @@
-from app.models.base import DomainBase
+from app.schemas.base import DomainBase
 
 
 class UserModelDomain(DomainBase):
@@ -6,3 +6,6 @@ class UserModelDomain(DomainBase):
     balance: int
     is_admin: bool
     is_banned: bool
+
+class UserCach(DomainBase):
+    pass

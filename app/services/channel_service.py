@@ -1,7 +1,7 @@
 from typing import Optional
 from app.services.base import DbServiceBase
 from app.repositories.db.channel_repo import ChannelSqlRepo
-from app.models.channel.base import ChannelModelDomain
+from app.schemas.channel import ChannelModelDomain
 
 class _ChannelService(DbServiceBase):
     

@@ -1,8 +1,8 @@
 import abc
 from sqlalchemy import select
-from app.models.user.sql import UserSqlModel
-from app.repositories.base import SqlRepoBase, MongoRepoBase
-from app.models.user.base import UserModelDomain
+from app.infrastructure.db.models.sql.user import UserSqlModel
+from app.repositories.db.base import SqlRepoBase, MongoRepoBase
+from app.schemas.user import UserModelDomain
 
 class UserRepoBase(abc.ABC):
     

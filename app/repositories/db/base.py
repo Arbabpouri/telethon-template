@@ -2,9 +2,9 @@ import abc
 from typing import Optional, AsyncGenerator, Type, final
 from sqlalchemy import select, update, delete
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.infrastructure.db.sqlalchemy import get_session
-from app.infrastructure.db.sqlalchemy import BaseModelSql
-from app.models.base import DomainBase
+from app.infrastructure.db.sql import get_session
+from app.infrastructure.db.sql import BaseModelSql
+from app.schemas.base import DomainBase
 
 
 class RepoBase[TDomain, TModelOrDoc](abc.ABC):

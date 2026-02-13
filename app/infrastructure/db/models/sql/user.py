@@ -1,7 +1,7 @@
 from typing import List
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.types import BigInteger
-from app.infrastructure.db.sqlalchemy import BaseModelSql
+from app.infrastructure.db.sql import BaseModelSql
 
 
 class UserSqlModel(BaseModelSql):
@@ -13,4 +13,4 @@ class UserSqlModel(BaseModelSql):
     channels_joind: Mapped[List["ChannelMemberShipSqlModel"]] = relationship(back_populates="telegram_user")
 
 
-from app.models.channel.sql import ChannelMemberShipSqlModel
+from app.infrastructure.db.models.sql.channel import ChannelMemberShipSqlModel

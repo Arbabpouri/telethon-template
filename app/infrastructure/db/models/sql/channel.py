@@ -3,8 +3,8 @@ from datetime import datetime, timezone
 from sqlalchemy import BigInteger, String, DateTime, ForeignKey, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
-from app.infrastructure.db.sqlalchemy import BaseModelSql
-from app.models.user.sql import UserSqlModel
+from app.infrastructure.db.sql import BaseModelSql
+from app.infrastructure.db.models.sql.user import UserSqlModel
 
 
 class ChannelSqlModel(BaseModelSql):

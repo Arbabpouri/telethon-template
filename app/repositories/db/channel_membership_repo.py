@@ -1,8 +1,8 @@
 import abc
 from sqlalchemy import select
-from app.repositories.base import SqlRepoBase, MongoRepoBase
-from app.models.channel.base import ChannelMemberShipModelDomain
-from app.models.channel.sql import ChannelMemberShipSqlModel
+from app.repositories.db.base import SqlRepoBase, MongoRepoBase
+from app.schemas.channel import ChannelMemberShipModelDomain
+from app.infrastructure.db.models.sql.channel import ChannelMemberShipSqlModel
 
 
 class ChannelMemberShipRepoBase(abc.ABC):

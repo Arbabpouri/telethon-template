@@ -1,7 +1,7 @@
 from typing import Optional
 from datetime import datetime
-from app.models.base import DomainBase
-from app.models.user.base import UserModelDomain
+from app.schemas.base import DomainBase
+from app.schemas.user import UserModelDomain
 
 
 class ChannelModelDomain(DomainBase):
