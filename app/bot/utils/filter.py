@@ -6,10 +6,10 @@ async def set_filter(
     event,
     chat_id: int,
     is_private: Optional[bool] = True,
-    is_group: Optional[bool] = None,
-    is_channel: Optional[bool] = None,
-    is_admin: Optional[bool] = None,
-    is_banned: Optional[bool] = None,
+    is_group: Optional[bool] = False,
+    is_channel: Optional[bool] = False,
+    is_admin: Optional[bool] = False,
+    is_banned: Optional[bool] = False,
 ) -> bool:
     
     if is_private is not None and event.is_private is not is_private:
