@@ -17,7 +17,7 @@ class CachBaseRepo[TDomain]:
         pass
     
     async def set(self, obj: TDomain) -> TDomain | None:
-        
+        pass
     
     async def remove(self, obj: TDomain) -> bool:
         pass
