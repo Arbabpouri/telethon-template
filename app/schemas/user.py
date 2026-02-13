@@ -7,5 +7,6 @@ class UserModelDomain(DomainBase):
     is_admin: bool
     is_banned: bool
 
-class UserCach(DomainBase):
-    pass
+
+class UserCacheDomain(DomainBase):
+    step: int
