@@ -1,11 +1,14 @@
 from typing import Optional
 from app.repositories.db.user_repo import UserSqlRepo
+from app.repositories.fsm.user_cach_repo import UserCacheRepo
+from app.schemas.user import UserCacheDomain
 from app.schemas.user import UserModelDomain
 
 class _UserService:
     
     def __init__(self, db_repo: UserSqlRepo = UserSqlRepo):  # TODO: add UserMongoRepo later
         self.__db_repo = db_repo
+        self.__cache_repo = UserCacheRepo()
         
     async def is_admin(self, telegram_user_id: int) -> bool:
         user = await self.get_user(telegram_user_id=telegram_user_id)
@@ -67,6 +70,18 @@ class _UserService:
         if not existing_user:
             return False
         return await self.__db_repo.delete(existing_user)
+
+    async def get_user_cache(self, telegram_user_id: int) -> UserCacheDomain | None:
+        return await self.__cache_repo.get(identifier=telegram_user_id)
+        
+    async def set_user_cache(self, telegram_user_id: int, step: Optional[int] = None) -> UserCacheDomain | None:
+        data = UserCacheDomain(
+            step=step,
+        )
+        return await self.__cache_repo.set(identifier=telegram_user_id, obj=data)
+    
+    async def delete_user_cache(self, telegram_user_id: int) -> bool:
+        await self.__cache_repo.delete(identifier=telegram_user_id)
 
 
 user_service = _UserService()
