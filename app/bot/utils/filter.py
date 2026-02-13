@@ -4,7 +4,6 @@ from app.services.user_service import user_service
 
 async def set_filter(
     event,
-    chat_id: int,
     is_private: Optional[bool] = True,
     is_group: Optional[bool] = False,
     is_channel: Optional[bool] = False,
@@ -18,9 +17,9 @@ async def set_filter(
         return False
     elif is_channel is not None and event.is_channel is not is_channel:
         return False
-    elif is_admin is not None and is_admin is not await user_service.is_admin(telegram_user_id=chat_id):
+    elif is_admin is not None and is_admin is not await user_service.is_admin(telegram_user_id=event.chat_id):
         return False
-    elif is_banned is not None and is_banned is not await user_service.is_banned(telegram_user_id=chat_id):
+    elif is_banned is not None and is_banned is not await user_service.is_banned(telegram_user_id=event.chat_id):
         return False
     
     return True
