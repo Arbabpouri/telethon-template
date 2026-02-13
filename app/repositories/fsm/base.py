@@ -34,7 +34,7 @@ class CacheBaseRepo[TDomain]:
         
         await self._redis.set(
             name=key,
-            value=obj.model_dump_json(),
+            value=obj.model_dump_json(exclude_none=True),
             ex=self._ttl
         )
         
