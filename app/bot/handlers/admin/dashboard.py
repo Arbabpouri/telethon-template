@@ -1,13 +1,64 @@
-from telethon import events
+from typing import Dict, Type
 from telethon.custom import Message
 from app.infrastructure.telegram.bot_client import bot
 from app.core.i18n import async_translate, _
-from app.bot.utils.filter import set_filter
+from app.bot.keyboards.commands import Commands
+from app.bot.keyboards import admin_panel as admin_panel_keyboards
 
 
-async def cmd_admin(event: Message):
+ADMIN_PANELS: Dict[str, Dict[str, str | Type[admin_panel_keyboards.KeyboardTextBase | admin_panel_keyboards.KeyboardCallbackBase]]] = {
+    Commands.CMD_START: {
+        "class": admin_panel_keyboards.AdminPanel,
+        "text": (
+            "<b>👋 Welcome Admin!</b>\n\n"
+            "This is your <i>Main Dashboard</i>.\n"
+            "Manage your channels, users, and broadcast messages all from here. 🚀"
+        ),
+    },
+    admin_panel_keyboards.AdminPanel.Texts.ADMIN_MANAGEMENT: {
+        "class": admin_panel_keyboards.AdminManagment,
+        "text": (
+            "<b>🛠 Admin Management Panel</b>\n\n"
+            "Here you can add or remove admins, and control access permissions. 🔑"
+        ),
+    },
+    admin_panel_keyboards.AdminPanel.Texts.USER_MANAGEMENT: {
+        "class": admin_panel_keyboards.UserManagment,
+        "text": (
+            "<b>👥 User Management Panel</b>\n\n"
+            "View, manage, or block users. Keep your community safe and organized. ✅"
+        ),
+    },
+    admin_panel_keyboards.AdminPanel.Texts.BROADCAST_MESSAGE_PANEL: {
+        "class": admin_panel_keyboards.BroadcastMessagePanel,
+        "text": (
+            "<b>📢 Broadcast Panel</b>\n\n"
+            "Send messages to all users or target groups. Reach your audience instantly! ✉️"
+        ),
+    },
+    admin_panel_keyboards.AdminPanel.Texts.CHANNEL_MANAGEMENT: {
+        "class": admin_panel_keyboards.ChannelManagment,
+        "text": (
+            "<b>📺 Channel Management Panel</b>\n\n"
+            "Manage channels, posts, and permissions. Keep your content organized. 📝"
+        ),
+    },
+}
+
+
+
+async def admin_dashboard(event: Message) -> None:
+    
     async with async_translate(user_id=event.sender_id):
-        await event.respond(
-            _("WELCOME_TO_ADMIN_DASHBOARD"),
-            buttons=None
-        )
+        command = event.message.message
+        if panel_info := ADMIN_PANELS.get(command):
+            panel_class: Type[admin_panel_keyboards.KeyboardTextBase | admin_panel_keyboards.KeyboardCallbackBase] = panel_info["class"]
+            text: str | None = panel_info.get("text")
+            
+            message_text: str = _(text) if text else _("Hi, Welcome to this panel")
+            
+            await bot.send_message(
+                entity=event.chat_id,
+                message=message_text,
+                buttons=panel_class.buttons()
+            )
