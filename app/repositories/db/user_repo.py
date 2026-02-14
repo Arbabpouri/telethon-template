@@ -1,4 +1,5 @@
 import abc
+from typing import AsyncGenerator
 from sqlalchemy import select
 from app.infrastructure.db.models.sql.user import UserSqlModel
 from app.repositories.db.base import SqlRepoBase, MongoRepoBase
@@ -12,6 +13,10 @@ class UserRepoBase(abc.ABC):
     async def get_by_telegram_user_id(self, telegram_user_id: int) -> UserModelDomain | None:
         pass
     
+    @abc.abstractmethod
+    async def get_admins(self) -> list[UserModelDomain]:
+        pass
+    
 
 class UserSqlRepo(SqlRepoBase[UserModelDomain, UserSqlModel], UserRepoBase):
     
@@ -22,7 +27,7 @@ class UserSqlRepo(SqlRepoBase[UserModelDomain, UserSqlModel], UserRepoBase):
     
     async def get_by_telegram_user_id(self, telegram_user_id: int) -> UserModelDomain | None:
         async with self.__get_conn() as session:
-            stmt = await select(self.model).where(self.model.telegram_user_id == telegram_user_id)
+            stmt = select(self.model).where(self.model.telegram_user_id == telegram_user_id)
             result = await session.execute(statement=stmt)
             user = result.one_or_none()
             
@@ -32,3 +37,10 @@ class UserSqlRepo(SqlRepoBase[UserModelDomain, UserSqlModel], UserRepoBase):
             user = user[0]
             user_domain = self.domain.model_validate(user)
             return user_domain
+
+    async def get_admins(self) -> AsyncGenerator[UserModelDomain, None]:
+        async with self.__get_conn() as session:
+            stmt = select(self.model).where(self.model.is_admin.is_(True))
+            result = await session.execute(statement=stmt)
+            for admin in result.scalars():
+                yield self.domain.model_validate(admin)
