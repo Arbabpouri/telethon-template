@@ -56,21 +56,29 @@ ADMIN_PANELS: Dict[str, Dict[str, str | Type[KeyboardTextBase | KeyboardCallback
 async def admin_dashboard(event: Message) -> None:
     async with async_translate(user_id=event.sender_id):
         try:
-            message = _("Default Text")
+            message = "Default Text"
             buttons = None
             
             await user_service.delete_user_cache(telegram_user_id=event.sender_id)
             command = event.message.message
-            if panel_info := ADMIN_PANELS.get(command):
-                panel_class: Type[KeyboardTextBase | KeyboardCallbackBase] | None = panel_info("class")
-                text: str | None = panel_info.get("text")
-                
-                message: str = _(text) if text else message
-                buttons = panel_class.buttons() if panel_class else buttons
+            panel_info = ADMIN_PANELS.get(command)
+            
+            if not panel_info:
+                message = _(Messages.INVALID_COMMAND)
+                buttons = admin_panel_keyboards.AdminPanel.buttons()
+                return
+            
+            panel_class: Type[KeyboardTextBase | KeyboardCallbackBase] | None = panel_info("class")
+            text: str | None = panel_info.get("text")
+            
+            message: str = _(text) if text else message
+            buttons = panel_class.buttons() if panel_class else buttons
                     
         except Exception as e:
+            await user_service.delete_user_cache(telegram_user_id=event.sender_id)
             logger.error("Error in asmin dashboard.", exc_info=e)
             message = _(Messages.ERROR_IN_PROCESSING)
+            buttons = admin_panel_keyboards.AdminPanel.buttons()
         finally:
             await bot.send_message(
                 entity=event.chat_id,
