@@ -23,7 +23,7 @@ class ChannelSqlRepo(SqlRepoBase[ChannelModelDomain, ChannelSqlModel], ChannelRe
     
     async def get_by_telegram_channel_id(self, telegram_channel_id: int) -> ChannelModelDomain | None:
         async with self.__get_conn() as session:
-            stmt = await select(self.model).where(self.model.telegram_channel_id == telegram_channel_id)
+            stmt = select(self.model).where(self.model.telegram_channel_id == telegram_channel_id)
             result = await session.execute(statement=stmt)
             channel = result.one_or_none()
             
