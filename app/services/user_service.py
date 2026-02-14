@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Optional, AsyncGenerator
 from app.repositories.db.user_repo import UserSqlRepo
 from app.repositories.fsm.user_cach_repo import UserCacheRepo
 from app.schemas.user import UserCacheDomain
@@ -21,6 +21,9 @@ class _UserService:
     async def get_user(self, telegram_user_id: int) -> UserModelDomain | None:
         user = await self.__db_repo.get_by_telegram_user_id(telegram_user_id=telegram_user_id)
         return user
+    
+    async def get_admins(self) -> AsyncGenerator[UserModelDomain, None]: # type: ignore
+        return await self.__db_repo.get_admins()
     
     async def add_user(
         self, 
