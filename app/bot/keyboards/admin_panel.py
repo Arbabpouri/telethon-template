@@ -6,7 +6,7 @@ from app.constants.text_common import ButtonsTexts
 
 
 class AdminPanel(KeyboardTextBase):
-    
+
     class Texts:
         BOT_STATS = _("📊 Bot Statistics")
         ADMIN_MANAGEMENT = _("🛡 Admin Management")
@@ -14,116 +14,123 @@ class AdminPanel(KeyboardTextBase):
         CHANNEL_MANAGEMENT = _("📢 Channel Management")
         BROADCAST_MESSAGE_PANEL = _("✉️ Broadcast Message")
         SETTINGS = _("⚙️ Bot Settings")
-    
+
     @classmethod
     def buttons(cls) -> List[List[Button]]:
         return [
-            [cls.text(cls.Texts.BOT_STATS)],
+            [cls.text(_(cls.Texts.BOT_STATS))],
             [
-                cls.text(cls.Texts.ADMIN_MANAGEMENT),
-                cls.text(cls.Texts.USER_MANAGEMENT),
+                cls.text(_(cls.Texts.ADMIN_MANAGEMENT)),
+                cls.text(_(cls.Texts.USER_MANAGEMENT)),
             ],
-            [cls.text(cls.Texts.CHANNEL_MANAGEMENT)],
-            [cls.text(cls.Texts.BROADCAST)],
-            [cls.text(cls.Texts.SETTINGS)],
+            [cls.text(_(cls.Texts.CHANNEL_MANAGEMENT))],
+            [cls.text(_(cls.Texts.BROADCAST_MESSAGE_PANEL))],
+            [cls.text(_(cls.Texts.SETTINGS))],
         ]
 
 
 class AdminManagment(KeyboardTextBase):
-    
+
     class Texts:
         VIEW = _("👤 View Admins")
         ADD = _("➕ Add Admin")
         REMOVE = _("➖ Remove Admin")
         BACK = ButtonsTexts.BACK_TO_ADMIN_PANEL
-    
+
     @classmethod
     def buttons(cls) -> List[List[Button]]:
         return [
-            [cls.text(cls.Texts.VIEW)],
+            [cls.text(_(cls.Texts.VIEW))],
             [
-                cls.text(cls.Texts.ADD),
-                cls.text(cls.Texts.REMOVE),
+                cls.text(_(cls.Texts.ADD)),
+                cls.text(_(cls.Texts.REMOVE)),
             ],
-            [cls.text(cls.Texts.BACK)],
+            [cls.text(_(cls.Texts.BACK))],
         ]
-        
+
 
 class UserManagment(KeyboardTextBase):
-    
+
     class Texts:
         SEARCH = _("🔎 Search User")
         BAN = _("🚫 Ban User")
         UNBAN = _("✅ Unban User")
+        INCREASE_BALANCE = _("💰 Increase Balance")
+        DECREASE_BALANCE = _("💸 Decrease Balance")
+        GIVE_BALANCE_TO_ALL = _("🎁 Give Balance to All")
+        TAKE_BALANCE_FROM_ALL = _("⚡ Take Balance from All")
         BACK = ButtonsTexts.BACK_TO_ADMIN_PANEL
 
     @classmethod
     def buttons(cls) -> List[List[Button]]:
         return [
-            [cls.text(cls.Texts.SEARCH)],
+            [cls.text(_(cls.Texts.SEARCH))],
             [
-                cls.text(cls.Texts.BAN),
-                cls.text(cls.Texts.UNBAN),
+                cls.text(_(cls.Texts.BAN)),
+                cls.text(_(cls.Texts.UNBAN)),
             ],
-            [cls.text(cls.Texts.BACK)],
+            [
+                cls.text(_(cls.Texts.INCREASE_BALANCE)),
+                cls.text(_(cls.Texts.DECREASE_BALANCE)),
+            ],
+            [
+                cls.text(_(cls.Texts.GIVE_BALANCE_TO_ALL)),
+                cls.text(_(cls.Texts.TAKE_BALANCE_FROM_ALL)),
+            ],
+            [cls.text(_(cls.Texts.BACK))],
         ]
 
 
 class BroadcastMessagePanel(KeyboardTextBase):
-    
+
     class Texts:
-        SEND_TO_USER = _("")
-        SEND_TO_USERS = _("")
-        FORWARD_TO_USER = _("")
-        FORWARD_TO_USERS = _("")
+        SEND_TO_USER = _("📤 Send to One User")
+        SEND_TO_USERS = _("📤 Send to All Users")
+        FORWARD_TO_USER = _("🔁 Forward to One User")
+        FORWARD_TO_USERS = _("🔁 Forward to All Users")
         BACK = ButtonsTexts.BACK_TO_ADMIN_PANEL
-    
+
     @classmethod
     def buttons(cls) -> List[List[Button]]:
         return [
             [
-                cls.text(cls.Texts.SEND_TO_USER),
-                cls.text(cls.Texts.SEND_TO_USERS),
+                cls.text(_(cls.Texts.SEND_TO_USER)),
+                cls.text(_(cls.Texts.SEND_TO_USERS)),
             ],
             [
-                cls.text(cls.Texts.FORWARD_TO_USER),
-                cls.text(cls.Texts.FORWARD_TO_USERS),
+                cls.text(_(cls.Texts.FORWARD_TO_USER)),
+                cls.text(_(cls.Texts.FORWARD_TO_USERS)),
             ],
             [
-                cls.text(cls.Texts.BACK),
+                cls.text(_(cls.Texts.BACK)),
             ]
         ]
 
 
 class ChannelManagment(KeyboardCallbackBase):
-    
+
     prefix: str = "ch"
-    
+
     class Actions:
         ADD = "add"
         REMOVE = "remove"
-    
+
     @classmethod
     def buttons(cls, channel_ids: list[int]):
         buttons = []
-        
-        
-         
+        # بعداً میتونی برای هر channel یک callback بسازی و متن‌ها رو _() بذاری
         return buttons
 
 
 class BackToAdminManagment(KeyboardTextBase):
-    
+
     class Texts:
         BACK_TO_ADMIN_MANAGMENT = _("🔙 Back to Admin Management")
-    
+
     @classmethod
     def buttons(cls) -> List[List[Button]]:
         return [
             [
-                cls.text(text=cls.Texts.BACK_TO_ADMIN_MANAGMENT),
+                cls.text(_(cls.Texts.BACK_TO_ADMIN_MANAGMENT)),
             ]
         ]
-
-
-
