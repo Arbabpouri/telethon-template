@@ -18,14 +18,14 @@ class AdminPanel(KeyboardTextBase):
     @classmethod
     def buttons(cls) -> List[List[Button]]:
         return [
-            [cls.text(cls.Texts.BOT_STATS, resize=True)],
+            [cls.text(cls.Texts.BOT_STATS)],
             [
-                cls.text(cls.Texts.ADMIN_MANAGEMENT, resize=True),
-                cls.text(cls.Texts.USER_MANAGEMENT, resize=True),
+                cls.text(cls.Texts.ADMIN_MANAGEMENT),
+                cls.text(cls.Texts.USER_MANAGEMENT),
             ],
-            [cls.text(cls.Texts.CHANNEL_MANAGEMENT, resize=True)],
-            [cls.text(cls.Texts.BROADCAST, resize=True)],
-            [cls.text(cls.Texts.SETTINGS, resize=True)],
+            [cls.text(cls.Texts.CHANNEL_MANAGEMENT)],
+            [cls.text(cls.Texts.BROADCAST)],
+            [cls.text(cls.Texts.SETTINGS)],
         ]
 
 
@@ -40,12 +40,12 @@ class AdminManagment(KeyboardTextBase):
     @classmethod
     def buttons(cls) -> List[List[Button]]:
         return [
-            [cls.text(cls.Texts.VIEW, resize=True)],
+            [cls.text(cls.Texts.VIEW)],
             [
-                cls.text(cls.Texts.ADD, resize=True),
-                cls.text(cls.Texts.REMOVE, resize=True),
+                cls.text(cls.Texts.ADD),
+                cls.text(cls.Texts.REMOVE),
             ],
-            [cls.text(cls.Texts.BACK, resize=True)],
+            [cls.text(cls.Texts.BACK)],
         ]
         
 
@@ -60,12 +60,12 @@ class UserManagment(KeyboardTextBase):
     @classmethod
     def buttons(cls) -> List[List[Button]]:
         return [
-            [cls.text(cls.Texts.SEARCH, resize=True)],
+            [cls.text(cls.Texts.SEARCH)],
             [
-                cls.text(cls.Texts.BAN, resize=True),
-                cls.text(cls.Texts.UNBAN, resize=True),
+                cls.text(cls.Texts.BAN),
+                cls.text(cls.Texts.UNBAN),
             ],
-            [cls.text(cls.Texts.BACK, resize=True)],
+            [cls.text(cls.Texts.BACK)],
         ]
 
 
@@ -82,15 +82,15 @@ class BroadcastMessagePanel(KeyboardTextBase):
     def buttons(cls) -> List[List[Button]]:
         return [
             [
-                cls.text(cls.Texts.SEND_TO_USER, resize=True),
-                cls.text(cls.Texts.SEND_TO_USERS, resize=True),
+                cls.text(cls.Texts.SEND_TO_USER),
+                cls.text(cls.Texts.SEND_TO_USERS),
             ],
             [
-                cls.text(cls.Texts.FORWARD_TO_USER, resize=True),
-                cls.text(cls.Texts.FORWARD_TO_USERS, resize=True),
+                cls.text(cls.Texts.FORWARD_TO_USER),
+                cls.text(cls.Texts.FORWARD_TO_USERS),
             ],
             [
-                cls.text(cls.Texts.BACK, resize=True),
+                cls.text(cls.Texts.BACK),
             ]
         ]
 
@@ -110,6 +110,20 @@ class ChannelManagment(KeyboardCallbackBase):
         
          
         return buttons
+
+
+class BackToAdminManagment(KeyboardTextBase):
     
+    class Texts:
+        BACK_TO_ADMIN_MANAGMENT = _("🔙 Back to Admin Management")
+    
+    @classmethod
+    def buttons(cls) -> List[List[Button]]:
+        return [
+            [
+                cls.text(text=cls.Texts.BACK_TO_ADMIN_MANAGMENT),
+            ]
+        ]
+
 
 
