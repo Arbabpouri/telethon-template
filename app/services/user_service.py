@@ -77,9 +77,10 @@ class _UserService:
     async def get_user_cache(self, telegram_user_id: int) -> UserCacheDomain | None:
         return await self.__cache_repo.get(identifier=telegram_user_id)
         
-    async def set_user_cache(self, telegram_user_id: int, step: Optional[int] = None) -> UserCacheDomain | None:
+    async def set_user_cache(self, telegram_user_id: int, state: int, target: int | str | None = None) -> UserCacheDomain | None:
         data = UserCacheDomain(
-            step=step,
+            state=state,
+            target=target,
         )
         return await self.__cache_repo.set(identifier=telegram_user_id, obj=data)
     
