@@ -12,60 +12,72 @@ logger = get_logger(__file__)
 
 
 async def admin_management(event: Message) -> None:
-    try:
-        
-        await user_service.delete_user_cache(telegram_user_id=event.sender_id)
+    
+    async with async_translate(user_id=event.sender_id):
+        try:
             
-        text = event.message.message
-        message = None
-        buttons = None
+            await user_service.delete_user_cache(telegram_user_id=event.sender_id)
+                
+            text = event.message.message
+            message = None
+            buttons = None
 
-        admin_list = await user_service.get_admins()            
-            
-        admin_ids_str = _("").join(
-            f"{i}. <code>{admin.telegram_user_id}</code><br>"
-            async for i, admin in enumerate(admin_list, 1)
-        )
+            admin_list = await user_service.get_admins()            
+                
+            admin_ids_str = _("").join(
+                f"{i}. <code>{admin.telegram_user_id}</code><br>"
+                async for i, admin in enumerate(admin_list, 1)
+            )
 
-        async with async_translate(user_id=event.sender_id):
-            if text == AdminManagment.Texts.VIEW:
-                message = _("📋 <b>Admin Users</b>\n\n"
-                            "Here is the list of admins:\n\n"
-                            "%(admin_ids)s\n"
-                            "--------------------------") % {"admin_ids": admin_ids_str}
-                buttons = AdminManagment.buttons()
+            match(text):
+                
+                case AdminManagment.Texts.VIEW:
+                    message = _("📋 <b>Admin Users</b>\n\n"
+                                "Here is the list of admins:\n\n"
+                                "%(admin_ids)s\n"
+                                "--------------------------") % {"admin_ids": admin_ids_str}
+                    buttons = AdminManagment.buttons()
+                    return
 
-            elif text == AdminManagment.Texts.ADD:
-                message = _("➕ <b>Add a New Admin</b>\n\n"
-                            "Please enter the Telegram ID of the user 📝")
-                buttons = BackToAdminManagment.buttons()
-                await user_service.set_user_cache(
-                    telegram_user_id=event.sender_id, 
-                    step=States.ADD_ADMIN.value
-                )
+                case AdminManagment.Texts.ADD:
+                    message = _("➕ <b>Add a New Admin</b>\n\n"
+                                "Please enter the Telegram ID of the user 📝")
+                    buttons = BackToAdminManagment.buttons()
+                    await user_service.set_user_cache(
+                        telegram_user_id=event.sender_id, 
+                        step=States.ADD_ADMIN.value
+                    )
+                    return
 
-            elif text == AdminManagment.Texts.REMOVE:
-                message = _("❌ <b>Remove Admins</b>\n\n"
-                            "Please select from the following IDs:\n\n"
-                            "%(admin_ids)s\n"
-                            "--------------------------") % {"admin_ids": admin_ids_str}
-                buttons = BackToAdminManagment.buttons()
-                await user_service.set_user_cache(
-                    telegram_user_id=event.sender_id, 
-                    step=States.REMOVE_ADMIN.value
-                )
+                case AdminManagment.Texts.REMOVE:
+                    message = _("❌ <b>Remove Admins</b>\n\n"
+                                "Please select from the following IDs:\n\n"
+                                "%(admin_ids)s\n"
+                                "--------------------------") % {"admin_ids": admin_ids_str}
+                    buttons = BackToAdminManagment.buttons()
+                    await user_service.set_user_cache(
+                        telegram_user_id=event.sender_id, 
+                        step=States.REMOVE_ADMIN.value
+                    )
+                    return
+                
+                case _:
+                    message = _(Messages.INVALID_COMMAND)
+                    buttons = AdminManagment.buttons()
+                    return
 
+        except Exception as e:
+            await user_service.delete_user_cache(telegram_user_id=event.sender_id)
+            logger.error("Error in admin management.", exc_info=e)
+            message = _(Messages.ERROR_IN_PROCESSING)
+            buttons = AdminManagment.buttons()
+        finally:
             await bot.send_message(
                 entity=event.chat_id,
                 message=message,
                 buttons=buttons
             )
-
-    except Exception as e:
-        await user_service.delete_user_cache(telegram_user_id=event.sender_id)
-        logger.error("Error in admin management.", exc_info=e)
-    finally:
-        raise events.StopPropagation
+            raise events.StopPropagation
 
 
 async def add_del_admin(event: Message) -> None:
@@ -76,7 +88,7 @@ async def add_del_admin(event: Message) -> None:
             buttons = None
 
             if not user_id_str.isdigit():
-                message = _("⚠️ Invalid user ID.")
+                message = _(Messages.INVALID_USER_ID)
                 buttons = BackToAdminManagment.buttons()
             
             else:
@@ -87,49 +99,59 @@ async def add_del_admin(event: Message) -> None:
                 if not user_cache:
                     message = _("❌ You do not have permission to manage admins.")
                     buttons = AdminManagment.buttons()
+                    return
                 
-                else:
-
-                    if user_cache.step == States.ADD_ADMIN:
+                match(user_cache.state):
+                    
+                    case States.ADD_ADMIN:
                         if existing_user:
                             message = _("⚠️ User with ID <b>%(user_id)d</b> already exists.") % {'user_id': user_id}
                             buttons = BackToAdminManagment.buttons()
-                        else:
-                            added = await user_service.update_user(
-                                telegram_user_id=user_id,
-                                is_admin=True
-                            )
-                            if added:
-                                message = _("✅ Admin added successfully! User ID: <b>%(user_id)d</b>") % {'user_id': user_id}
-                                buttons = AdminManagment.buttons()
-                            else:
-                                message = _("❌ Failed to add admin. Please try again.")
-                                buttons = BackToAdminManagment.buttons()
-                    
-                    elif user_cache.step == States.REMOVE_ADMIN:
+                            return
+
+                        added = await user_service.update_user(
+                            telegram_user_id=user_id,
+                            is_admin=True
+                        )
+                        if added:
+                            await user_service.delete_user_cache(telegram_user_id=event.sender_id)
+                            message = _("✅ Admin added successfully! User ID: <b>%(user_id)d</b>") % {'user_id': user_id}
+                            buttons = AdminManagment.buttons()
+                            return
+
+                        message = _("❌ Failed to add admin. Please try again.")
+                        buttons = BackToAdminManagment.buttons()
+                        return
+                
+                    case States.REMOVE_ADMIN:
                         if not existing_user:
-                            message = _("⚠️ No user found with ID <b>%(user_id)d</b>.") % {'user_id': user_id}
+                            message = _(Messages.USER_NOT_EXISTING_WITH_THIS_USER_ID) % {'user_id': user_id}
                             buttons = BackToAdminManagment.buttons()
-                        else:
-                            deleted = await user_service.update_user(
-                                telegram_user_id=user_id,
-                                is_admin=False
-                            )
-                            if deleted:
-                                message = _("✅ Admin removed successfully! User ID: <b>%(user_id)d</b>") % {'user_id': user_id}
-                                buttons = AdminManagment.buttons()
-                            else:
-                                message = _("❌ Failed to remove admin. Please try again.")
-                                buttons = BackToAdminManagment.buttons()
-                    
-                    else:
-                        message = _("⚠️ Unexpected step. Returning to admin panel.")
+                            return
+                        deleted = await user_service.update_user(
+                            telegram_user_id=user_id,
+                            is_admin=False
+                        )
+                        if deleted:
+                            await user_service.delete_user_cache(telegram_user_id=event.sender_id)
+                            message = _("✅ Admin removed successfully! User ID: <b>%(user_id)d</b>") % {'user_id': user_id}
+                            buttons = AdminManagment.buttons()
+                            return
+                        message = _("❌ Failed to remove admin. Please try again.")
+                        buttons = BackToAdminManagment.buttons()
+                        return
+
+                    case _:
+                        await user_service.delete_user_cache(telegram_user_id=event.sender_id)
+                        message = _(Messages.INVALID_COMMAND)
                         buttons = AdminPanel.buttons()
+                        return
 
         except Exception as e:
-            message = _(Messages.ERROR_IN_PROCESSING)
-            buttons = AdminManagment.buttons()
+            await user_service.delete_user_cache(telegram_user_id=event.sender_id)
             logger.error("Error in add or delete admin.", exc_info=e)
+            buttons = AdminManagment.buttons()
+            message = _(Messages.ERROR_IN_PROCESSING)
         finally:
             
             await bot.send_message(
