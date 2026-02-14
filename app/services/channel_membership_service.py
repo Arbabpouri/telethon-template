@@ -46,6 +46,8 @@ class _ChannelMemberShipService(DbServiceBase):
         
         if isinstance(telegram_channel_id, int):
             telegram_channel_id = [telegram_channel_id]
+        elif not telegram_channel_id:
+            return []
         
         return await self.__db_repo.check_memberships(
             telegram_user_id=telegram_user_id, 
