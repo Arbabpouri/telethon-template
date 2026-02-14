@@ -7,3 +7,4 @@ bot = TelegramClient(
     api_id=settings.api_id,
     api_hash=settings.api_hash.get_secret_value(),
 )
+bot.parse_mode = "html"
