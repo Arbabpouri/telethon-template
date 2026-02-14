@@ -134,3 +134,18 @@ class BackToAdminManagment(KeyboardTextBase):
                 cls.text(_(cls.Texts.BACK_TO_ADMIN_MANAGMENT)),
             ]
         ]
+
+
+class BackToUserManagment(KeyboardTextBase):
+    
+    class Texts:
+        BACK_TO_USER_MANAGMENT = _("🔙 Back to User Management")
+
+    
+    @classmethod
+    def buttons(cls):
+        return [
+            [
+                cls.text(_(cls.Texts.BACK_TO_USER_MANAGMENT)),
+            ]
+        ]
