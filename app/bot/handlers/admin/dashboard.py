@@ -5,6 +5,7 @@ from app.infrastructure.telegram.bot_client import bot
 from app.core.i18n import async_translate, _
 from app.bot.keyboards.commands import Commands
 from app.bot.keyboards import admin_panel as admin_panel_keyboards
+from app.bot.keyboards.base import KeyboardCallbackBase, KeyboardTextBase
 from app.infrastructure.logging.logger import get_logger
 from app.services.user_service import user_service
 
@@ -12,7 +13,7 @@ from app.services.user_service import user_service
 logger = get_logger(__file__)
 
 
-ADMIN_PANELS: Dict[str, Dict[str, str | Type[admin_panel_keyboards.KeyboardTextBase | admin_panel_keyboards.KeyboardCallbackBase]]] = {
+ADMIN_PANELS: Dict[str, Dict[str, str | Type[KeyboardTextBase | KeyboardCallbackBase] | None]] = {
     Commands.CMD_START: {
         "class": admin_panel_keyboards.AdminPanel,
         "text": (
@@ -58,7 +59,7 @@ async def admin_dashboard(event: Message) -> None:
         async with async_translate(user_id=event.sender_id):
             command = event.message.message
             if panel_info := ADMIN_PANELS.get(command):
-                panel_class: Type[admin_panel_keyboards.KeyboardTextBase | admin_panel_keyboards.KeyboardCallbackBase] = panel_info["class"]
+                panel_class: Type[KeyboardTextBase | KeyboardCallbackBase] | None = panel_info("class")
                 text: str | None = panel_info.get("text")
                 
                 message_text: str = _(text) if text else _("Hi, Welcome to this panel")
@@ -66,7 +67,7 @@ async def admin_dashboard(event: Message) -> None:
                 await bot.send_message(
                     entity=event.chat_id,
                     message=message_text,
-                    buttons=panel_class.buttons()
+                    buttons=panel_class.buttons() if panel_class else None
                 )
     except Exception as e:
         logger.error("Error in asmin dashboard.", exc_info=e)
