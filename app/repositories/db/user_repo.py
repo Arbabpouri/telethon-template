@@ -1,6 +1,6 @@
 import abc
 from typing import AsyncGenerator
-from sqlalchemy import select
+from sqlalchemy import select, update
 from app.infrastructure.db.models.sql.user import UserSqlModel
 from app.repositories.db.base import SqlRepoBase, MongoRepoBase
 from app.schemas.user import UserModelDomain
@@ -17,6 +17,9 @@ class UserRepoBase(abc.ABC):
     async def get_admins(self) -> list[UserModelDomain]:
         pass
     
+    @abc.abstractmethod
+    async def update_users_balance(self, new_balance: int) -> AsyncGenerator[UserModelDomain, None]:
+        pass
 
 class UserSqlRepo(SqlRepoBase[UserModelDomain, UserSqlModel], UserRepoBase):
     
@@ -44,3 +47,11 @@ class UserSqlRepo(SqlRepoBase[UserModelDomain, UserSqlModel], UserRepoBase):
             result = await session.execute(statement=stmt)
             for admin in result.scalars():
                 yield self.domain.model_validate(admin)
+
+    async def update_users_balance(self, amount: int) -> AsyncGenerator[UserModelDomain, None]:
+        async with self.__get_conn() as session:
+            stmt = update(self.model).values(balance=self.model.balance + amount).returning(self.model)
+            result = await session.execute(statement=stmt)
+            
+            for user in result.scalars():
+                yield self.domain.model_validate(obj=user)

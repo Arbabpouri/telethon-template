@@ -75,17 +75,19 @@ class _UserService:
         return await self.__db_repo.delete(existing_user)
 
     async def get_user_cache(self, telegram_user_id: int) -> UserCacheDomain | None:
-        return await self.__cache_repo.get(identifier=telegram_user_id)
+        return await self.__cache_repo.get(identifier=int(telegram_user_id))
         
     async def set_user_cache(self, telegram_user_id: int, state: int, target: int | str | None = None) -> UserCacheDomain | None:
         data = UserCacheDomain(
-            state=state,
+            state=int(state),
             target=target,
         )
-        return await self.__cache_repo.set(identifier=telegram_user_id, obj=data)
+        return await self.__cache_repo.set(identifier=int(telegram_user_id), obj=data)
     
     async def delete_user_cache(self, telegram_user_id: int) -> bool:
-        await self.__cache_repo.delete(identifier=telegram_user_id)
+        await self.__cache_repo.delete(identifier=int(telegram_user_id))
 
+    async def update_users_balance(self, amount: int) -> AsyncGenerator[UserModelDomain, None]:
+        return await self.__db_repo.update_users_balance(amount=int(amount))
 
 user_service = _UserService()
