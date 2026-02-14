@@ -6,3 +6,6 @@ class ButtonsTexts:
 
 class Messages:
     ERROR_IN_PROCESSING = _("⚠️ An error occurred while processing your request. Please try again.")
+    INVALID_COMMAND = _("❌ Invalid command entered. Please select a valid option from the panel.")
+    USER_NOT_EXISTING_WITH_THIS_USER_ID = _("⚠️ No user found with ID <b>%(user_id)d</b>.")
+    INVALID_USER_ID = _("⚠️ Invalid user ID.")
