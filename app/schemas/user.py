@@ -9,4 +9,5 @@ class UserModelDomain(DomainBase):
 
 
 class UserCacheDomain(DomainBase):
-    step: int
+    state: int
+    target: int | str | None = None
