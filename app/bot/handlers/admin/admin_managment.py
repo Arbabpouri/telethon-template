@@ -97,6 +97,7 @@ async def add_del_admin(event: Message) -> None:
                 user_cache = await user_service.get_user_cache(telegram_user_id=event.sender_id)
 
                 if not user_cache:
+                    await user_service.delete_user_cache(telegram_user_id=event.sender_id)
                     message = _("❌ You do not have permission to manage admins.")
                     buttons = AdminManagment.buttons()
                     return
