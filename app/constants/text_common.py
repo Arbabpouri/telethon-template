@@ -9,3 +9,5 @@ class Messages:
     INVALID_COMMAND = _("❌ Invalid command entered. Please select a valid option from the panel.")
     USER_NOT_EXISTING_WITH_THIS_USER_ID = _("⚠️ No user found with ID <b>%(user_id)d</b>.")
     INVALID_USER_ID = _("⚠️ Invalid user ID.")
+    INCREASED = _("increased")
+    DECREASED = _("decreased")
