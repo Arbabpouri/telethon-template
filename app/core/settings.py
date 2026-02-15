@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     # Databases
     sql_dsn: Optional[PostgresDsn] = Field(None, alias="POSTGRES_DSN")
     redis_dsn: RedisDsn = Field(..., alias="REDIS_DSN")
+    redis_worker_dsn: RedisDsn = Field(..., alias="REDIS_WORKER_DSN")
     mongo_dsn: Optional[MongoDsn] = Field(None, alias="MONGO_DSN")
 
     # Info
