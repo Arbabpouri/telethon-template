@@ -4,7 +4,7 @@ from app.infrastructure.logging.logger import get_logger
 from app.infrastructure.telegram.bot_client import bot
 from app.core.settings import settings
 from app.workers.queue import REDIS_SETTINGS
-from app.workers.tasks import *
+from app.workers.tasks.send_message_to_user import send_message_to_user, forward_message_to_user
 
 logger = get_logger(__name__)
 
@@ -21,7 +21,6 @@ args = parser.parse_args()
 SESSION_NAME = args.session
 
 
-
 async def startup(ctx) -> None:
     logger.info("Worker is starting up...")
     bot.session = SESSION_NAME
@@ -32,6 +31,7 @@ async def startup(ctx) -> None:
     ctx['bot'] = bot
     logger.info("Worker startup completed.")
 
+
 async def shotdown(ctx) -> None:
     logger.info("Worker is shutting down...")
     bot: TelegramClient = ctx['bot']
@@ -40,11 +40,13 @@ async def shotdown(ctx) -> None:
         "Disconnected from Telegram successfully.\n"
         "Worker shutdown completed."
     )
+
     
 class WorkerSettings:
     redis_settings = REDIS_SETTINGS
     functions = [
-        
+        send_message_to_user,
+        forward_message_to_user,
     ]
     retry_jobs = True
     job_timeout = 500
