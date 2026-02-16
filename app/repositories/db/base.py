@@ -11,8 +11,8 @@ class RepoBase[TDomain, TModelOrDoc](abc.ABC):
     
     @abc.abstractmethod
     def __init__(self):
-        self.domain: Type[TDomain]
-        self.model: Type[TModelOrDoc]
+        self.domain: Type[TDomain | DomainBase]
+        self.model: Type[TModelOrDoc | BaseModelSql]
     
     @abc.abstractmethod
     def __get_conn(self):
