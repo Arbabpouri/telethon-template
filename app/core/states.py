@@ -15,4 +15,10 @@ class States(IntEnum):
     DECREASE_USER_BALANCE_GET_AMOUNT = auto()
     GIVE_BALANCE_TO_ALL = auto()
     TAKE_BALANCE_FROM_ALL = auto()
+    SEND_MESSAGE_GET_USER_ID = auto()
+    FORWARD_MESSAGE_GET_USER_ID = auto()
+    SEND_MESSAGE_GET_MESSAGE = auto()
+    FORWARD_MESSAGE_GET_MESSAGE = auto()
+    SEND_TO_ALL_GET_MESSAGE = auto()
+    FORWARD_TO_ALL_GET_MESSAGE = auto()
     
