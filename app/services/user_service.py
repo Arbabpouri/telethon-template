@@ -22,6 +22,12 @@ class _UserService:
         user = await self.__db_repo.get_by_telegram_user_id(telegram_user_id=telegram_user_id)
         return user
     
+    async def update_users_balance(self, amount: int) -> AsyncGenerator[UserModelDomain, None]:
+        return await self.__db_repo.update_users_balance(amount=int(amount))
+
+    async def get_all_telegram_user_ids(self) -> AsyncGenerator[int, None]:
+        return await self.__db_repo.get_all_telegram_user_ids()
+    
     async def get_admins(self) -> AsyncGenerator[UserModelDomain, None]: # type: ignore
         return await self.__db_repo.get_admins()
     
@@ -87,7 +93,5 @@ class _UserService:
     async def delete_user_cache(self, telegram_user_id: int) -> bool:
         await self.__cache_repo.delete(identifier=int(telegram_user_id))
 
-    async def update_users_balance(self, amount: int) -> AsyncGenerator[UserModelDomain, None]:
-        return await self.__db_repo.update_users_balance(amount=int(amount))
 
 user_service = _UserService()
