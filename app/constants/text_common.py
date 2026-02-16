@@ -11,3 +11,4 @@ class Messages:
     INVALID_USER_ID = _("⚠️ Invalid user ID.")
     INCREASED = _("increased")
     DECREASED = _("decreased")
+    GIVE_ME_YOUR_MESSAGE = _("✉ Please send me the message you want to broadcast. You can also include media if you wish.")
