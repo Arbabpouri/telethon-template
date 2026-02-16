@@ -20,6 +20,10 @@ class UserRepoBase(abc.ABC):
     @abc.abstractmethod
     async def update_users_balance(self, new_balance: int) -> AsyncGenerator[UserModelDomain, None]:
         pass
+    
+    @abc.abstractmethod
+    async def get_all_telegram_user_ids(self) -> list[int]:
+        pass
 
 class UserSqlRepo(SqlRepoBase[UserModelDomain, UserSqlModel], UserRepoBase):
     
@@ -55,3 +59,11 @@ class UserSqlRepo(SqlRepoBase[UserModelDomain, UserSqlModel], UserRepoBase):
             
             for user in result.scalars():
                 yield self.domain.model_validate(obj=user)
+
+    async def get_all_telegram_user_ids(self) -> AsyncGenerator[int, None]:
+        async with self.__get_conn() as session:
+            stmt = select(self.model.telegram_user_id)
+            result = await session.execute(statement=stmt)
+            
+            for telegram_user_id in result.scalars():
+                yield telegram_user_id
