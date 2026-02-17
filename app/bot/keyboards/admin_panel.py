@@ -1,8 +1,10 @@
+from pydantic import BaseModel
 from typing import List
 from telethon import Button
 from app.core.i18n import _
 from app.bot.keyboards.base import KeyboardTextBase, KeyboardCallbackBase
 from app.constants.text_common import ButtonsTexts
+from app.schemas.channel import ChannelModelDomain
 
 
 class AdminPanel(KeyboardTextBase):
@@ -108,17 +110,42 @@ class BroadcastMessagePanel(KeyboardTextBase):
 
 
 class ChannelManagment(KeyboardCallbackBase):
-
+    
     prefix: str = "ch"
 
     class Actions:
         ADD = "add"
         REMOVE = "remove"
+    
+    class Kwargs(BaseModel):
+        cid: int
+
 
     @classmethod
-    def buttons(cls, channel_ids: list[int]):
+    def buttons(cls, channels: list[ChannelModelDomain]):
         buttons = []
-        # بعداً میتونی برای هر channel یک callback بسازی و متن‌ها رو _() بذاری
+        
+        for channel in channels:
+            buttons.append(
+                [
+                    cls.url(
+                        text=channel.channel_name, 
+                        url=channel.channel_url
+                    ),
+                    cls.inline(
+                        text=_("Delete Channel 🗑."), 
+                        action=cls.Actions.REMOVE, 
+                        kwargs=cls.Kwargs(cid=channel.telegram_channel_id),
+                    ),
+                ]
+            )
+
+        buttons.append(
+            [
+                cls.inline(text=_("➕ Add New Channel"), action=cls.Actions.ADD),
+            ]
+        )
+        
         return buttons
 
 
@@ -150,6 +177,7 @@ class BackToUserManagment(KeyboardTextBase):
             ]
         ]
 
+
 class BackToBroadcastPanel(KeyboardTextBase):
     
     class Texts:
@@ -164,3 +192,17 @@ class BackToBroadcastPanel(KeyboardTextBase):
             ]
         ]
 
+
+class BackToChannelManagment(KeyboardTextBase):
+    
+    class Texts:
+        BACK_TO_CHANNEl_MANAGMENT = _("🔙 Back to Channel Managment")
+
+    
+    @classmethod
+    def buttons(cls):
+        return [
+            [
+                cls.text(_(cls.Texts.BACK_TO_CHANNEl_MANAGMENT)),
+            ]
+        ]
