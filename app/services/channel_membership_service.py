@@ -43,7 +43,7 @@ class _ChannelMemberShipService(DbServiceBase):
         return deleted 
     
     async def check_memberships(self, telegram_user_id: int, telegram_channel_id: list[int] | int) -> list[int]:
-        
+
         if isinstance(telegram_channel_id, int):
             telegram_channel_id = [telegram_channel_id]
         elif not telegram_channel_id:
