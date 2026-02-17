@@ -6,6 +6,7 @@ class UserModelDomain(DomainBase):
     balance: int
     is_admin: bool
     is_banned: bool
+    language: str
 
 
 class UserCacheDomain(DomainBase):

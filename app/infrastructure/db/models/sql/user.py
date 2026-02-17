@@ -1,7 +1,8 @@
 from typing import List
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy.types import BigInteger
+from sqlalchemy.types import BigInteger, String
 from app.infrastructure.db.sql import BaseModelSql
+from app.core.settings import settings
 
 
 class UserSqlModel(BaseModelSql):
@@ -11,6 +12,7 @@ class UserSqlModel(BaseModelSql):
     is_admin: Mapped[bool] = mapped_column(default=False, nullable=False)
     is_banned: Mapped[bool] = mapped_column(default=False, nullable=False)
     channels_joind: Mapped[List["ChannelMemberShipSqlModel"]] = relationship(back_populates="telegram_user")
+    language: Mapped[str] = mapped_column(String(length=10), nullable=False, default=settings.default_lang)
 
 
 from app.infrastructure.db.models.sql.channel import ChannelMemberShipSqlModel
