@@ -339,6 +339,3 @@ async def balance_update(event: Message) -> None:
                 buttons=buttons
             )
             raise events.StopPropagation
-
-    
-

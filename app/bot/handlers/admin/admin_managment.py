@@ -162,8 +162,3 @@ async def add_del_admin(event: Message) -> None:
             )
             
             raise events.StopPropagation
-
-
-
-
-
