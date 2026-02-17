@@ -1,6 +1,8 @@
+from pydantic import BaseModel
 import abc
-from typing import Optional, List, Dict, Any, Tuple, final
+from typing import Optional, List, Type, Tuple, final
 from telethon import Button
+from telethon.types import KeyboardButtonCallback, KeyboardButtonUrl
 
 
 _CALLBACK_SEP = "|"
@@ -19,7 +21,7 @@ class KeyboardTextBase(_KeyboardBase, abc.ABC):
     
     @final
     @staticmethod
-    def text(text: str, resize: Optional[bool] = True, single_use: Optional[bool] = True):
+    def text(text: str, resize: Optional[bool] = True, single_use: Optional[bool] = True) -> Button:
         return Button.text(text, resize=resize, single_use=single_use)
     
     def __init_subclass__(cls):
@@ -40,7 +42,7 @@ class KeyboardCallbackBase(_KeyboardBase, abc.ABC):
 
     @final
     @classmethod
-    def inline(cls, text: str, action: str, **kwargs):
+    def inline(cls, text: str, action: str, kwargs: Optional[BaseModel] = None) -> KeyboardButtonCallback:
 
         if not cls.prefix:
             raise ValueError(
@@ -49,8 +51,11 @@ class KeyboardCallbackBase(_KeyboardBase, abc.ABC):
 
         parts = [cls.prefix, action]
 
-        for k, v in kwargs.items():
-            parts.append(f"{k}{_CALLBACK_KV_SEP}{v}")
+        if kwargs and isinstance(kwargs, BaseModel):
+            kwargs_dict = kwargs.model_dump()
+        
+            for k, v in kwargs_dict.items() if kwargs_dict else []:
+                parts.append(f"{k}{_CALLBACK_KV_SEP}{v}")
 
         data = _CALLBACK_SEP.join(parts).encode()
 
@@ -58,9 +63,12 @@ class KeyboardCallbackBase(_KeyboardBase, abc.ABC):
 
     @final
     @classmethod
-    def parse_data(cls, data: bytes) -> Tuple[str, Dict[str, Any]] | None:
-        
-        
+    def url(cls, text: str, url: str) -> KeyboardButtonUrl:
+        return Button.url(text=text, url=url)
+
+    @final
+    @classmethod
+    def parse_data(cls, data: bytes) -> Tuple[str, Optional[BaseModel]] | None:
         
         if not cls.prefix:
             return None
@@ -76,11 +84,15 @@ class KeyboardCallbackBase(_KeyboardBase, abc.ABC):
 
         action = parts[1]
         payload = {}
-        
 
         for item in parts[2:]:
             k, v = item.split(_CALLBACK_KV_SEP)
             payload[k] = v
+        
+        try:
+            payload = cls.Kwargs.model_validate(payload) if payload else None
+        except:
+            payload = None
 
         return action, payload
     
@@ -100,3 +112,5 @@ class KeyboardCallbackBase(_KeyboardBase, abc.ABC):
     class Actions:
         pass
     
+    class Kwargs(BaseModel):
+        pass
