@@ -5,7 +5,6 @@ class States(IntEnum):
     ADD_ADMIN = 0
     REMOVE_ADMIN = auto()
     ADD_CHANNEL = auto()
-    REMOVE_CHANNEL = auto()
     SEARCH_USER = auto()
     BAN_USER = auto()
     UNBAN_USER = auto()
