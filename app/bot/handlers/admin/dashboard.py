@@ -8,6 +8,7 @@ from app.bot.keyboards import admin_panel as admin_panel_keyboards
 from app.bot.keyboards.base import KeyboardCallbackBase, KeyboardTextBase
 from app.infrastructure.logging.logger import get_logger
 from app.services.user_service import user_service
+from app.services.channel_service import channel_service
 from app.constants.text_common import Messages
 
 logger = get_logger(__file__)
@@ -69,10 +70,16 @@ async def admin_dashboard(event: Message) -> None:
                 return
             
             panel_class: Type[KeyboardTextBase | KeyboardCallbackBase] | None = panel_info("class")
+                
             text: str | None = panel_info.get("text")
             
             message: str = _(text) if text else message
-            buttons = panel_class.buttons() if panel_class else buttons
+
+            if isinstance(panel_class, admin_panel_keyboards.ChannelManagment):
+                channels = list(await channel_service.get_all_channels())
+                buttons = panel_class.buttons(channels=channels)
+            else:
+                buttons = panel_class.buttons() if panel_class else buttons
                     
         except Exception as e:
             await user_service.delete_user_cache(telegram_user_id=event.sender_id)
@@ -86,4 +93,3 @@ async def admin_dashboard(event: Message) -> None:
                 buttons=buttons
             )
             raise events.StopPropagation  
-            
