@@ -20,7 +20,7 @@ async def ensure_user_in_db(event: Message | events.CallbackQuery.Event) -> None
         channels_buttons = None
         await bot.send_message(
             entity=event.chat_id,
-            message=_(""),
+            message = _("⚠ You must join the following channels to access this bot."),
             buttons=channels_buttons,
         )
         raise events.StopPropagation
