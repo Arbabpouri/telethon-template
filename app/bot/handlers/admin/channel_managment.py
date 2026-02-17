@@ -63,7 +63,8 @@ async def add_channel_get_channel(event: Message) -> None:
                 if channel:
                     await user_service.delete_user_cache(telegram_user_id=event.sender_id)
                     message = _("✅ Channel <code>%(channel_name)s</code> Added Successfully.") % {"channel_name": channel.channel_name}
-                    channels = list(await channel_service.get_all_channels())
+                    channels = await channel_service.get_all_channels()
+                    channels = [channel async for channel in channels]
                     buttons = ChannelManagment.buttons(channels=channels)
                     return
                 
@@ -101,7 +102,8 @@ async def delete_channel(event: events.CallbackQuery.Event) -> None:
             
             deleted = await channel_service.delete_channel(telegram_channel_id=datas.cid)
             
-            channels = list(await channel_service.get_all_channels())
+            channels = await channel_service.get_all_channels()
+            channels = [channel async for channel in channels]
             buttons = ChannelManagment.buttons(channels=channels)
             
             messages = (

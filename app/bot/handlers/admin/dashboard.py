@@ -76,7 +76,8 @@ async def admin_dashboard(event: Message) -> None:
             message: str = _(text) if text else message
 
             if isinstance(panel_class, admin_panel_keyboards.ChannelManagment):
-                channels = list(await channel_service.get_all_channels())
+                channels = await channel_service.get_all_channels()
+                channels = [channel async for channel in channels]
                 buttons = panel_class.buttons(channels=channels)
             else:
                 buttons = panel_class.buttons() if panel_class else buttons
