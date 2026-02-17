@@ -1,5 +1,4 @@
 from telethon import events
-from telethon.types import PeerUser
 from telethon.custom import Message
 from app.infrastructure.telegram.bot_client import bot
 from app.core.i18n import async_translate, _
