@@ -29,19 +29,23 @@ async def admin_management(event: Message) -> None:
                 async for i, admin in enumerate(admin_list, 1)
             )
 
-            match(text):
+            match text:
                 
-                case AdminManagementKeyboard.Texts.VIEW:
-                    message = _("📋 <b>Admin Users</b>\n\n"
-                                "Here is the list of admins:\n\n"
-                                "%(admin_ids)s\n"
-                                "--------------------------") % {"admin_ids": admin_ids_str}
+                case _(AdminManagementKeyboard.Texts.VIEW):
+                    message = _(
+                        "📋 <b>Admin Users</b>\n\n"
+                        "Here is the list of admins:\n\n"
+                        "%(admin_ids)s\n"
+                        "--------------------------"
+                    ) % {"admin_ids": admin_ids_str}
                     buttons = AdminManagementKeyboard.buttons()
                     return
 
-                case AdminManagementKeyboard.Texts.ADD:
-                    message = _("➕ <b>Add a New Admin</b>\n\n"
-                                "Please enter the Telegram ID of the user 📝")
+                case _(AdminManagementKeyboard.Texts.ADD):
+                    message = _(
+                        "➕ <b>Add a New Admin</b>\n\n"
+                        "Please enter the Telegram ID of the user 📝"
+                    )
                     buttons = BackToAdminManagementKeyboard.buttons()
                     await user_service.set_user_cache(
                         telegram_user_id=event.sender_id, 
@@ -49,11 +53,13 @@ async def admin_management(event: Message) -> None:
                     )
                     return
 
-                case AdminManagementKeyboard.Texts.REMOVE:
-                    message = _("❌ <b>Remove Admins</b>\n\n"
-                                "Please select from the following IDs:\n\n"
-                                "%(admin_ids)s\n"
-                                "--------------------------") % {"admin_ids": admin_ids_str}
+                case _(AdminManagementKeyboard.Texts.REMOVE):
+                    message = _(
+                        "❌ <b>Remove Admins</b>\n\n"
+                        "Please select from the following IDs:\n\n"
+                        "%(admin_ids)s\n"
+                        "--------------------------"
+                    ) % {"admin_ids": admin_ids_str}
                     buttons = BackToAdminManagementKeyboard.buttons()
                     await user_service.set_user_cache(
                         telegram_user_id=event.sender_id, 
@@ -102,7 +108,7 @@ async def add_del_admin(event: Message) -> None:
                     buttons = BackToAdminManagementKeyboard.buttons()
                     return
                 
-                match(user_cache.state):
+                match user_cache.state:
                     
                     case States.ADD_ADMIN:
                         if existing_user:

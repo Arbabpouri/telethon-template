@@ -24,9 +24,9 @@ async def broadcast_message_panel_handler(event: Message) -> None:
             
             match text:
                 
-                case BroadcastMessagePanelKeyboard.Texts.SEND_TO_USER | BroadcastMessagePanelKeyboard.Texts.FORWARD_TO_USER:
+                case _(BroadcastMessagePanelKeyboard.Texts.SEND_TO_USER) | _(BroadcastMessagePanelKeyboard.Texts.FORWARD_TO_USER):
                     state = (
-                        States.SEND_MESSAGE_GET_USER_ID if text == BroadcastMessagePanelKeyboard.Texts.SEND_TO_USER
+                        States.SEND_MESSAGE_GET_USER_ID if text == _(BroadcastMessagePanelKeyboard.Texts.SEND_TO_USER)
                         else States.FORWARD_MESSAGE_GET_USER_ID
                     )
                     await user_service.set_user_cache(telegram_user_id=event.sender_id, state=state)
@@ -34,9 +34,9 @@ async def broadcast_message_panel_handler(event: Message) -> None:
                     buttons = BackToBroadcastPanelKeyboard.buttons()
                     return
                 
-                case BroadcastMessagePanelKeyboard.Texts.SEND_TO_USERS | BroadcastMessagePanelKeyboard.Texts.FORWARD_TO_USERS:
+                case _(BroadcastMessagePanelKeyboard.Texts.SEND_TO_USERS) | _(BroadcastMessagePanelKeyboard.Texts.FORWARD_TO_USERS):
                     state = (
-                        States.SEND_TO_ALL_GET_MESSAGE if text == BroadcastMessagePanelKeyboard.Texts.SEND_TO_USERS
+                        States.SEND_TO_ALL_GET_MESSAGE if text == _(BroadcastMessagePanelKeyboard.Texts.SEND_TO_USERS)
                         else States.FORWARD_TO_ALL_GET_MESSAGE
                     )
                     await user_service.set_user_cache(telegram_user_id=event.sender_id, state=state)

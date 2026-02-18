@@ -23,36 +23,36 @@ async def admin_dashboard(event: Message) -> None:
             # Define the mapping of commands to panels and their corresponding classes and texts, user _ function for translation
             ADMIN_PANELS: Dict[str, Dict[str, str | Type[KeyboardTextBase | KeyboardCallbackBase] | None]] = {
                 Commands.CMD_START: {
-                    "class": admin_panel_keyboards.AdminPanel,
+                    "class": admin_panel_keyboards.AdminPanelKeyboard,
                     "text": _(
                         "<b>👋 Welcome Admin!</b>\n\n"
                         "This is your <i>Main Dashboard</i>.\n"
                         "Manage your channels, users, and broadcast messages all from here. 🚀"
                     ),
                 },
-                _(admin_panel_keyboards.AdminPanel.Texts.ADMIN_MANAGEMENT): {
-                    "class": admin_panel_keyboards.AdminManagment,
+                _(admin_panel_keyboards.AdminPanelKeyboard.Texts.ADMIN_MANAGEMENT): {
+                    "class": admin_panel_keyboards.AdminManagementKeyboard,
                     "text": _(
                         "<b>🛠 Admin Management Panel</b>\n\n"
                         "Here you can add or remove admins, and control access permissions. 🔑"
                     ),
                 },
-                _(admin_panel_keyboards.AdminPanel.Texts.USER_MANAGEMENT): {
-                    "class": admin_panel_keyboards.UserManagment,
+                _(admin_panel_keyboards.AdminPanelKeyboard.Texts.USER_MANAGEMENT): {
+                    "class": admin_panel_keyboards.UserManagementKeyboard,
                     "text": _(
                         "<b>👥 User Management Panel</b>\n\n"
                         "View, manage, or block users. Keep your community safe and organized. ✅"
                     ),
                 },
-                _(admin_panel_keyboards.AdminPanel.Texts.BROADCAST_MESSAGE_PANEL): {
-                    "class": admin_panel_keyboards.BroadcastMessagePanel,
+                _(admin_panel_keyboards.AdminPanelKeyboard.Texts.BROADCAST_MESSAGE_PANEL): {
+                    "class": admin_panel_keyboards.BroadcastMessagePanelKeyboard,
                     "text": _(
                         "<b>📢 Broadcast Panel</b>\n\n"
                         "Send messages to all users or target groups. Reach your audience instantly! ✉️"
                     ),
                 },
-                _(admin_panel_keyboards.AdminPanel.Texts.CHANNEL_MANAGEMENT): {
-                    "class": admin_panel_keyboards.ChannelManagment,
+                _(admin_panel_keyboards.AdminPanelKeyboard.Texts.CHANNEL_MANAGEMENT): {
+                    "class": admin_panel_keyboards.ChannelManagementKeyboard,
                     "text": _(
                         "<b>📺 Channel Management Panel</b>\n\n"
                         "Manage channels, posts, and permissions. Keep your content organized. 📝"
@@ -67,7 +67,7 @@ async def admin_dashboard(event: Message) -> None:
             
             if not panel_info:
                 message = _(Messages.INVALID_COMMAND)
-                buttons = admin_panel_keyboards.AdminPanel.buttons()
+                buttons = admin_panel_keyboards.AdminPanelKeyboard.buttons()
                 return
             
             panel_class: Optional[Type[KeyboardTextBase | KeyboardCallbackBase]] = panel_info.get("class")
@@ -75,7 +75,7 @@ async def admin_dashboard(event: Message) -> None:
             
             message: str = text if text else message
 
-            if isinstance(panel_class, admin_panel_keyboards.ChannelManagment):
+            if isinstance(panel_class, admin_panel_keyboards.ChannelManagementKeyboard):
                 channels = await channel_service.get_all_channels()
                 channels = [channel async for channel in channels]
                 buttons = panel_class.buttons(channels=channels)
@@ -86,7 +86,7 @@ async def admin_dashboard(event: Message) -> None:
             await user_service.delete_user_cache(telegram_user_id=event.sender_id)
             logger.error("Error in admin dashboard.", exc_info=e)
             message = _(Messages.ERROR_IN_PROCESSING)
-            buttons = admin_panel_keyboards.AdminPanel.buttons()
+            buttons = admin_panel_keyboards.AdminPanelKeyboard.buttons()
         finally:
             await bot.send_message(
                 entity=event.chat_id,
