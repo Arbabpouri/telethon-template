@@ -12,7 +12,7 @@ from app.workers.queue import get_queue
 logger = get_logger(__file__)
 
 
-async def user_managment(event: Message) -> None:
+async def user_management(event: Message) -> None:
     
     async with async_translate(user_id=event.sender_id):
         try:

@@ -15,7 +15,7 @@ class AdminPanelKeyboard(KeyboardTextBase):
         USER_MANAGEMENT = _("👥 User Management")
         CHANNEL_MANAGEMENT = _("📢 Channel Management")
         BROADCAST_MESSAGE_PANEL = _("✉️ Broadcast Message")
-        SETTINGS = _("⚙️ Bot Settings")
+        SETTINGS_MANAGEMENT = _("⚙️ Bot Settings")
 
     @classmethod
     def buttons(cls) -> List[List[Button]]:
@@ -27,7 +27,7 @@ class AdminPanelKeyboard(KeyboardTextBase):
             ],
             [cls.text(_(cls.Texts.CHANNEL_MANAGEMENT))],
             [cls.text(_(cls.Texts.BROADCAST_MESSAGE_PANEL))],
-            [cls.text(_(cls.Texts.SETTINGS))],
+            [cls.text(_(cls.Texts.SETTINGS_MANAGEMENT))],
         ]
 
 

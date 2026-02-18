@@ -58,6 +58,13 @@ async def admin_dashboard(event: Message) -> None:
                         "Manage channels, posts, and permissions. Keep your content organized. 📝"
                     ),
                 },
+                _(admin_panel_keyboards.AdminPanelKeyboard.Texts.SETTINGS_MANAGEMENT): {
+                    "class": admin_panel_keyboards.SettingsManagementKeyboard,
+                    "text": _(
+                        "<b>⚙️ Settings Panel</b>\n\n"
+                        "Configure bot settings, preferences, and other options to customize your experience. 🛠"
+                    ),
+                },
             }
 
             message = "Default Text"
