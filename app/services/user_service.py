@@ -36,7 +36,9 @@ class _UserService:
         telegram_user_id: int, 
         balance: Optional[int] = 0, 
         is_admin: Optional[bool] = False,
-        is_banned: Optional[bool] = False
+        is_banned: Optional[bool] = False,
+        referred_by: Optional[int] = None,
+        referral_reward_given: Optional[bool] = None,
     ) -> UserModelDomain | None:
 
         user = await self.get_user(telegram_user_id=telegram_user_id)
@@ -45,7 +47,9 @@ class _UserService:
                 telegram_user_id=telegram_user_id,
                 balance=balance,
                 is_admin=is_admin,
-                is_banned=is_banned
+                is_banned=is_banned,
+                referred_by=referred_by,
+                referral_reward_given=referral_reward_given,
             )
             user = self.__db_repo.create(obj=user_domain)
         
