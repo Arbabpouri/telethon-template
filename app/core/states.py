@@ -20,4 +20,5 @@ class States(IntEnum):
     FORWARD_MESSAGE_GET_MESSAGE = auto()
     SEND_TO_ALL_GET_MESSAGE = auto()
     FORWARD_TO_ALL_GET_MESSAGE = auto()
-    
+    CHANGE_START_BONUS = auto()
+    CHANGE_REFERRAL_BONUS = auto()
