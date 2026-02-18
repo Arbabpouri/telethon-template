@@ -3,7 +3,7 @@ from app.bot.utils.filter import set_filter
 from app.infrastructure.telegram.bot_client import bot
 from app.bot.handlers.middleware import user_check
 from app.bot.handlers.admin import dashboard as admin_dashboard
-from app.bot.handlers.user import dashboard as user_dashboard
+from app.bot.handlers.client import dashboard as user_dashboard
 from app.bot.handlers.admin import admin_managment
 from app.services.user_service import user_service
 from app.core.states import States
