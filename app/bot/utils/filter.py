@@ -1,26 +1,50 @@
+import asyncio
+from telethon import events
 from typing import Optional
 from app.services.user_service import user_service
+from app.core.i18n import async_translate, _
 
 
-async def set_filter(
+def set_filter(
     event,
     is_private: Optional[bool] = True,
     is_group: Optional[bool] = False,
     is_channel: Optional[bool] = False,
     is_admin: Optional[bool] = False,
     is_banned: Optional[bool] = False,
+    buttons_texts: Optional[list[str] | str] = None,
 ) -> bool:
     
-    if is_private is not None and event.is_private is not is_private:
-        return False
-    elif is_group is not None and event.is_group is not is_group:
-        return False
-    elif is_channel is not None and event.is_channel is not is_channel:
-        return False
-    elif is_admin is not None and is_admin is not await user_service.is_admin(telegram_user_id=event.chat_id):
-        return False
-    elif is_banned is not None and is_banned is not await user_service.is_banned(telegram_user_id=event.chat_id):
-        return False
+    async def async_inner():
     
-    return True
-    
+        if is_private is not None and event.is_private is not is_private:
+            return False
+        elif is_group is not None and event.is_group is not is_group:
+            return False
+        elif is_channel is not None and event.is_channel is not is_channel:
+            return False
+        elif is_admin is not None and is_admin is not await user_service.is_admin(telegram_user_id=event.chat_id):
+            return False
+        elif is_banned is not None and is_banned is not await user_service.is_banned(telegram_user_id=event.chat_id):
+            return False
+        elif buttons_texts is not None:
+            
+            if not isinstance(event, events.NewMessage):
+                return False
+            
+            text: str = str(event.message.message)
+            
+            if not text:
+                return False
+            
+            if isinstance(buttons_texts, str):
+                buttons_texts = [buttons_texts]
+            
+            async with async_translate(user_id=event.sender_id):
+                translated_buttons_texts = [_(button_text) for button_text in buttons_texts]
+            if text not in translated_buttons_texts:
+                return False
+        
+        return True
+        
+    return asyncio.run(async_inner())
