@@ -6,7 +6,7 @@ from app.schemas.settings import SettingsModelDomain
 from app.repositories.db.settings_repo import SettingsSqlRepo
 
 
-class SettingsService(DbServiceBase):
+class _SettingsService(DbServiceBase):
     
     def __init__(self, db_repo: SettingsSqlRepo = SettingsSqlRepo()):
         self.__db_repo = db_repo
@@ -93,4 +93,5 @@ class SettingsService(DbServiceBase):
             return False
         return await self.__db_repo.delete(obj=settings_exist)
     
-    
+
+settings_service = _SettingsService()
