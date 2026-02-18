@@ -196,13 +196,13 @@ class BackToBroadcastPanel(KeyboardTextBase):
 class BackToChannelManagment(KeyboardTextBase):
     
     class Texts:
-        BACK_TO_CHANNEl_MANAGMENT = _("🔙 Back to Channel Managment")
+        BACK_TO_CHANNEL_MANAGMENT = _("🔙 Back to Channel Managment")
 
     
     @classmethod
     def buttons(cls):
         return [
             [
-                cls.text(_(cls.Texts.BACK_TO_CHANNEl_MANAGMENT)),
+                cls.text(_(cls.Texts.BACK_TO_CHANNEL_MANAGMENT)),
             ]
         ]
