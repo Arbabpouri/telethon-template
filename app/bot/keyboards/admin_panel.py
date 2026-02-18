@@ -149,6 +149,34 @@ class ChannelManagementKeyboard(KeyboardCallbackBase):
         return buttons
 
 
+class SettingsManagementKeyboard(KeyboardTextBase):
+    
+    class Texts:
+        CHANGE_REFERRAL_BONUS = _("🔄 Change Referral Bonus")
+        CHANGE_START_BONUS = _("🔄 Change Start Bonus")
+        BACK_TO_ADMIN_PANEL = ButtonsTexts.BACK_TO_ADMIN_PANEL
+    
+    @classmethod
+    def buttons(cls) -> List[List[Button]]:
+        return [
+            [cls.text(_(cls.Texts.CHANGE_REFERRAL_BONUS))],
+            [cls.text(_(cls.Texts.CHANGE_START_BONUS))],
+            [cls.text(_(cls.Texts.BACK_TO_ADMIN_PANEL))],
+        ]
+
+
+class BackToSettingsManagementKeyboard(KeyboardTextBase):
+
+    class Texts:
+        BACK_TO_SETTINGS_MANAGMENT = _("🔙 Back to Settings Management")
+
+    @classmethod
+    def buttons(cls) -> List[List[Button]]:
+        return [
+            [cls.text(_(cls.Texts.BACK_TO_SETTINGS_MANAGMENT)),]
+        ]
+
+
 class BackToAdminManagementKeyboard(KeyboardTextBase):
 
     class Texts:
