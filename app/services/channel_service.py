@@ -5,7 +5,7 @@ from app.schemas.channel import ChannelModelDomain
 
 class _ChannelService(DbServiceBase):
     
-    def __init__(self, db_repo: ChannelSqlRepo = ChannelSqlRepo):  # TODO: add UserMongoRepo later
+    def __init__(self, db_repo: ChannelSqlRepo = ChannelSqlRepo()):  # TODO: add UserMongoRepo later
         super().__init__(db_repo=db_repo)
         self.__db_repo: ChannelSqlRepo
     
