@@ -7,7 +7,7 @@ from app.constants.text_common import ButtonsTexts
 from app.schemas.channel import ChannelModelDomain
 
 
-class AdminPanel(KeyboardTextBase):
+class AdminPanelKeyboard(KeyboardTextBase):
 
     class Texts:
         BOT_STATS = _("📊 Bot Statistics")
@@ -31,7 +31,7 @@ class AdminPanel(KeyboardTextBase):
         ]
 
 
-class AdminManagment(KeyboardTextBase):
+class AdminManagementKeyboard(KeyboardTextBase):
 
     class Texts:
         VIEW = _("👤 View Admins")
@@ -51,7 +51,7 @@ class AdminManagment(KeyboardTextBase):
         ]
 
 
-class UserManagment(KeyboardTextBase):
+class UserManagementKeyboard(KeyboardTextBase):
 
     class Texts:
         SEARCH = _("🔎 Search User")
@@ -83,7 +83,7 @@ class UserManagment(KeyboardTextBase):
         ]
 
 
-class BroadcastMessagePanel(KeyboardTextBase):
+class BroadcastMessagePanelKeyboard(KeyboardTextBase):
 
     class Texts:
         SEND_TO_USER = _("📤 Send to One User")
@@ -109,7 +109,7 @@ class BroadcastMessagePanel(KeyboardTextBase):
         ]
 
 
-class ChannelManagment(KeyboardCallbackBase):
+class ChannelManagementKeyboard(KeyboardCallbackBase):
     
     prefix: str = "ch"
 
@@ -149,7 +149,7 @@ class ChannelManagment(KeyboardCallbackBase):
         return buttons
 
 
-class BackToAdminManagment(KeyboardTextBase):
+class BackToAdminManagementKeyboard(KeyboardTextBase):
 
     class Texts:
         BACK_TO_ADMIN_MANAGMENT = _("🔙 Back to Admin Management")
@@ -163,7 +163,7 @@ class BackToAdminManagment(KeyboardTextBase):
         ]
 
 
-class BackToUserManagment(KeyboardTextBase):
+class BackToUserManagementKeyboard(KeyboardTextBase):
     
     class Texts:
         BACK_TO_USER_MANAGMENT = _("🔙 Back to User Management")
@@ -178,7 +178,7 @@ class BackToUserManagment(KeyboardTextBase):
         ]
 
 
-class BackToBroadcastPanel(KeyboardTextBase):
+class BackToBroadcastPanelKeyboard(KeyboardTextBase):
     
     class Texts:
         BACK_TO_BROADCAST_PANEL = _("🔙 Back to Broadcast Panel")
@@ -193,7 +193,7 @@ class BackToBroadcastPanel(KeyboardTextBase):
         ]
 
 
-class BackToChannelManagment(KeyboardTextBase):
+class BackToChannelManagementKeyboard(KeyboardTextBase):
     
     class Texts:
         BACK_TO_CHANNEL_MANAGMENT = _("🔙 Back to Channel Managment")

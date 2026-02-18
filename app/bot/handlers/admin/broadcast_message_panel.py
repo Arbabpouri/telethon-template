@@ -2,7 +2,7 @@ from telethon import events
 from telethon.custom import Message
 from app.infrastructure.telegram.bot_client import bot
 from app.core.i18n import async_translate, _
-from app.bot.keyboards.admin_panel import BroadcastMessagePanel, BackToBroadcastPanel
+from app.bot.keyboards.admin_panel import BroadcastMessagePanelKeyboard, BackToBroadcastPanelKeyboard
 from app.core.states import States
 from app.infrastructure.logging.logger import get_logger
 from app.services.user_service import user_service
@@ -24,36 +24,36 @@ async def broadcast_message_panel_handler(event: Message) -> None:
             
             match text:
                 
-                case BroadcastMessagePanel.Texts.SEND_TO_USER | BroadcastMessagePanel.Texts.FORWARD_TO_USER:
+                case BroadcastMessagePanelKeyboard.Texts.SEND_TO_USER | BroadcastMessagePanelKeyboard.Texts.FORWARD_TO_USER:
                     state = (
-                        States.SEND_MESSAGE_GET_USER_ID if text == BroadcastMessagePanel.Texts.SEND_TO_USER
+                        States.SEND_MESSAGE_GET_USER_ID if text == BroadcastMessagePanelKeyboard.Texts.SEND_TO_USER
                         else States.FORWARD_MESSAGE_GET_USER_ID
                     )
                     await user_service.set_user_cache(telegram_user_id=event.sender_id, state=state)
                     message = _("✅ Please enter the Telegram ID of the user you want to send message 📨.")
-                    buttons = BackToBroadcastPanel.buttons()
+                    buttons = BackToBroadcastPanelKeyboard.buttons()
                     return
                 
-                case BroadcastMessagePanel.Texts.SEND_TO_USERS | BroadcastMessagePanel.Texts.FORWARD_TO_USERS:
+                case BroadcastMessagePanelKeyboard.Texts.SEND_TO_USERS | BroadcastMessagePanelKeyboard.Texts.FORWARD_TO_USERS:
                     state = (
-                        States.SEND_TO_ALL_GET_MESSAGE if text == BroadcastMessagePanel.Texts.SEND_TO_USERS
+                        States.SEND_TO_ALL_GET_MESSAGE if text == BroadcastMessagePanelKeyboard.Texts.SEND_TO_USERS
                         else States.FORWARD_TO_ALL_GET_MESSAGE
                     )
                     await user_service.set_user_cache(telegram_user_id=event.sender_id, state=state)
                     message = _(Messages.GIVE_ME_YOUR_MESSAGE)
-                    buttons = BackToBroadcastPanel.buttons()
+                    buttons = BackToBroadcastPanelKeyboard.buttons()
                     return
                 
                 case _:
                     message = _(Messages.INVALID_COMMAND)
-                    buttons = BroadcastMessagePanel.buttons()
+                    buttons = BroadcastMessagePanelKeyboard.buttons()
                     return
 
         except Exception as e:
             await user_service.delete_user_cache(telegram_user_id=event.sender_id)
             logger.error(f"Error in broadcast_message_panel_handler: {e}")
             message = _(Messages.ERROR_IN_PROCESSING)
-            buttons = BroadcastMessagePanel.buttons()
+            buttons = BroadcastMessagePanelKeyboard.buttons()
         finally:
             await bot.send_message(
                 entity=event.chat_id,
@@ -73,13 +73,13 @@ async def get_user_id_for_broadcast_message(event: Message) -> None:
             
             if not user_id.isdigit():
                 message = _(Messages.INVALID_USER_ID)
-                buttons = BackToBroadcastPanel.buttons()
+                buttons = BackToBroadcastPanelKeyboard.buttons()
                 return
             
             user_cache = await user_service.get_user_cache(telegram_user_id=event.sender_id)
             if not user_cache:
                 message = _(Messages.INVALID_COMMAND)
-                buttons = BroadcastMessagePanel.buttons()
+                buttons = BroadcastMessagePanelKeyboard.buttons()
                 return
             
             elif user_cache.state in (States.SEND_MESSAGE_GET_USER_ID, States.FORWARD_MESSAGE_GET_USER_ID):
@@ -90,20 +90,20 @@ async def get_user_id_for_broadcast_message(event: Message) -> None:
                 )
                 await user_service.set_user_cache(telegram_user_id=event.sender_id, state=state, target=user_id)
                 message = _(Messages.GIVE_ME_YOUR_MESSAGE)
-                buttons = BackToBroadcastPanel.buttons()
+                buttons = BackToBroadcastPanelKeyboard.buttons()
                 return
             
             else:
                 await user_service.delete_user_cache(telegram_user_id=event.sender_id)
                 message = _(Messages.INVALID_COMMAND)
-                buttons = BroadcastMessagePanel.buttons()
+                buttons = BroadcastMessagePanelKeyboard.buttons()
                 return
 
         except Exception as e:
             await user_service.delete_user_cache(telegram_user_id=event.sender_id)
             logger.error(f"Error in broadcast_message_panel_handler: {e}")
             message = _(Messages.ERROR_IN_PROCESSING)
-            buttons = BroadcastMessagePanel.buttons()
+            buttons = BroadcastMessagePanelKeyboard.buttons()
         finally:
             await bot.send_message(
                 entity=event.chat_id,
@@ -122,7 +122,7 @@ async def get_message_for_broadcast_message(event: Message) -> None:
             user_cache = await user_service.get_user_cache(telegram_user_id=event.sender_id)
             if not user_cache:
                 message = _(Messages.INVALID_COMMAND)
-                buttons = BroadcastMessagePanel.buttons()
+                buttons = BroadcastMessagePanelKeyboard.buttons()
                 return
 
             is_to_all = user_cache.state in (States.SEND_TO_ALL_GET_MESSAGE, States.FORWARD_TO_ALL_GET_MESSAGE)
@@ -142,7 +142,7 @@ async def get_message_for_broadcast_message(event: Message) -> None:
             else:
                 if not isinstance(user_cache.target, int):
                     message = _(Messages.INVALID_COMMAND)
-                    buttons = BroadcastMessagePanel.buttons()
+                    buttons = BroadcastMessagePanelKeyboard.buttons()
                     return
                 
                 await queue.enqueue_job(
@@ -155,13 +155,13 @@ async def get_message_for_broadcast_message(event: Message) -> None:
             
             await user_service.delete_user_cache(telegram_user_id=event.sender_id)
             message = _("📬 Your message has been queued for sending ... .")
-            buttons = BroadcastMessagePanel.buttons()
+            buttons = BroadcastMessagePanelKeyboard.buttons()
 
         except Exception as e:
             await user_service.delete_user_cache(telegram_user_id=event.sender_id)
             logger.error(f"Error in broadcast_message_panel_handler: {e}")
             message = _(Messages.ERROR_IN_PROCESSING)
-            buttons = BroadcastMessagePanel.buttons()
+            buttons = BroadcastMessagePanelKeyboard.buttons()
         finally:
             await bot.send_message(
                 entity=event.chat_id,

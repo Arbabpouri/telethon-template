@@ -5,7 +5,7 @@ from telethon import functions
 from telethon.custom import Message
 from app.infrastructure.telegram.bot_client import bot
 from app.core.i18n import async_translate, _
-from app.bot.keyboards.admin_panel import ChannelManagment, BackToChannelManagment
+from app.bot.keyboards.admin_panel import ChannelManagementKeyboard, BackToChannelManagementKeyboard
 from app.infrastructure.logging.logger import get_logger
 from app.services.user_service import user_service
 from app.services.channel_service import channel_service
@@ -22,7 +22,7 @@ async def add_channel(event: events.CallbackQuery.Event) -> None:
             
             await event.delete()
             message = _("⚠ Please first make the bot a channel admin, then forward a message from the channel to the bot.")
-            buttons = BackToChannelManagment.buttons()
+            buttons = BackToChannelManagementKeyboard.buttons()
             
             await user_service.set_user_cache(
                 telegram_user_id=event.sender_id,
@@ -33,7 +33,7 @@ async def add_channel(event: events.CallbackQuery.Event) -> None:
             await user_service.delete_user_cache(telegram_user_id=event.sender_id)
             logger.error("Error in balance update.", exc_info=e)
             message = _(Messages.ERROR_IN_PROCESSING)
-            buttons = ChannelManagment.buttons()
+            buttons = ChannelManagementKeyboard.buttons()
         finally:
             await bot.send_message(
                 entity=event.chat_id,
@@ -65,17 +65,17 @@ async def add_channel_get_channel(event: Message) -> None:
                     message = _("✅ Channel <code>%(channel_name)s</code> Added Successfully.") % {"channel_name": channel.channel_name}
                     channels = await channel_service.get_all_channels()
                     channels = [channel async for channel in channels]
-                    buttons = ChannelManagment.buttons(channels=channels)
+                    buttons = ChannelManagementKeyboard.buttons(channels=channels)
                     return
                 
                 message = _("⚠️ Failed to add channel. Please make sure the bot is an admin in the channel and try again.")
-                buttons = BackToChannelManagment.buttons()
+                buttons = BackToChannelManagementKeyboard.buttons()
 
         except Exception as e:
             await user_service.delete_user_cache(telegram_user_id=event.sender_id)
             logger.error("Error in balance update.", exc_info=e)
             message = _(Messages.ERROR_IN_PROCESSING)
-            buttons = ChannelManagment.buttons()
+            buttons = ChannelManagementKeyboard.buttons()
         finally:
             await bot.send_message(
                 entity=event.chat_id,
@@ -92,32 +92,32 @@ async def delete_channel(event: events.CallbackQuery.Event) -> None:
             message = "Default Message"
             buttons = None
             
-            _, datas = ChannelManagment.parse_data(event.data)
-            datas: Optional[ChannelManagment.Kwargs]
+            _, datas = ChannelManagementKeyboard.parse_data(event.data)
+            datas: Optional[ChannelManagementKeyboard.Kwargs]
             if not datas or not datas.cid:
                 message = _(Messages.INVALID_COMMAND)
                 channels = list(await channel_service.get_all_channels())
-                buttons = ChannelManagment.buttons(channels=channels)
+                buttons = ChannelManagementKeyboard.buttons(channels=channels)
                 return
             
             deleted = await channel_service.delete_channel(telegram_channel_id=datas.cid)
             
             channels = await channel_service.get_all_channels()
             channels = [channel async for channel in channels]
-            buttons = ChannelManagment.buttons(channels=channels)
+            buttons = ChannelManagementKeyboard.buttons(channels=channels)
             
             messages = (
-                _("✅ Channel <code>%(channel_id)d</code> Deleted Successfully.") % {"channeld_id": datas.cid}
+                _("✅ Channel <code>%(channel_id)d</code> Deleted Successfully.") % {"channel_id": datas.cid}
                 if deleted
                 else 
-                _("⚠️ Failed to delete channel <code>%(channel_id)d</code>.") % {"channeld_id": datas.cid}
+                _("⚠️ Failed to delete channel <code>%(channel_id)d</code>.") % {"channel_id": datas.cid}
             )
             
         except Exception as e:
             await user_service.delete_user_cache(telegram_user_id=event.sender_id)
             logger.error("Error in balance update.", exc_info=e)
             message = _(Messages.ERROR_IN_PROCESSING)
-            buttons = ChannelManagment.buttons()
+            buttons = ChannelManagementKeyboard.buttons()
         finally:
             await bot.send_message(
                 entity=event.chat_id,
