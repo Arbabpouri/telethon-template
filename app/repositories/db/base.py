@@ -1,5 +1,5 @@
 import abc
-from typing import Optional, AsyncGenerator, Type, final
+from typing import AsyncGenerator, Type, final
 from sqlalchemy import select, update, delete
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.infrastructure.db.sql import get_session
@@ -80,10 +80,9 @@ class SqlRepoBase[TDomain, TModelOrDoc](RepoBase[TDomain, TModelOrDoc]):
         async with self.__get_conn() as session:
             stmt = select(self.model).where(self.model.id == id)
             result = await session.execute(statement=stmt)
-            item = result.one_or_none()
+            item = result.scalar_one_or_none()
             if not item:
                 return None
-            item = item[0]
             item_domain = self.domain.model_validate(item)
             return item_domain
     
@@ -102,10 +101,9 @@ class SqlRepoBase[TDomain, TModelOrDoc](RepoBase[TDomain, TModelOrDoc]):
         async with self.__get_conn() as session:
             stmt = select(self.model).where(self.model.id == obj.id)
             result = await session.execute(statement=stmt)
-            item = result.one_or_none()
+            item = result.scalar_one_or_none()
             if not item:
                 return None
-            item = item[0]
 
             columns = set(item.__table__.columns.keys())
             model_field = set(obj.__annotations__.keys())
