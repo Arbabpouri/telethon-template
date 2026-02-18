@@ -24,6 +24,7 @@ async def ensure_user_in_db(event: Message | events.CallbackQuery.Event) -> None
     if not user_exist:
         
         if isinstance(event, events.NewMessage) and (text := str(event.message.message)) and text.startswith(Commands.CMD_START):
+            await user_service.delete_user_cache(telegram_user_id=event.sender_id)
             referral_code = text.strip().replace(Commands.CMD_START, "").strip()
             inviter: UserModelDomain = await user_service.get_user_with_referral_code(referral_code=referral_code)
             if inviter:
