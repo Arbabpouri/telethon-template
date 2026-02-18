@@ -24,6 +24,10 @@ class UserRepoBase(abc.ABC):
     @abc.abstractmethod
     async def get_all_telegram_user_ids(self) -> list[int]:
         pass
+    
+    @abc.abstractmethod
+    async def get_user_with_referral_code(self, referral_code: str) -> UserModelDomain | None:
+        pass
 
 class UserSqlRepo(SqlRepoBase[UserModelDomain, UserSqlModel], UserRepoBase):
     
@@ -35,6 +39,19 @@ class UserSqlRepo(SqlRepoBase[UserModelDomain, UserSqlModel], UserRepoBase):
     async def get_by_telegram_user_id(self, telegram_user_id: int) -> UserModelDomain | None:
         async with self.__get_conn() as session:
             stmt = select(self.model).where(self.model.telegram_user_id == telegram_user_id)
+            result = await session.execute(statement=stmt)
+            user = result.one_or_none()
+            
+            if not user:
+                return None
+            
+            user = user[0]
+            user_domain = self.domain.model_validate(user)
+            return user_domain
+
+    async def get_user_with_referral_code(self, referral_code: str) -> UserModelDomain | None:
+        async with self.__get_conn() as session:
+            stmt = select(self.model).where(self.model.referral_code == referral_code)
             result = await session.execute(statement=stmt)
             user = result.one_or_none()
             
