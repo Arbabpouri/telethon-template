@@ -71,10 +71,8 @@ async def admin_dashboard(event: Message) -> None:
                 return
             
             panel_class: Optional[Type[KeyboardTextBase | KeyboardCallbackBase]] = panel_info.get("class")
-            text: Optional[str] = panel_info.get("text")
+            message: str = panel_info.get("text", message)
             
-            message: str = text if text else message
-
             if isinstance(panel_class, admin_panel_keyboards.ChannelManagementKeyboard):
                 channels = await channel_service.get_all_channels()
                 channels = [channel async for channel in channels]

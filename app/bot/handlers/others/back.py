@@ -23,29 +23,29 @@ async def back_handlers(event: Message):
             
             # Define a mapping of commands to their corresponding panel classes and texts, use _() for translation
             BACKS: Dict[str, Dict[str, str | Type[KeyboardTextBase | KeyboardCallbackBase] | None]] = {
-                _(admin_panel_keyboards.BackToAdminManagment.Texts.BACK_TO_ADMIN_MANAGMENT): {
-                    "class": admin_panel_keyboards.AdminManagment,
+                _(admin_panel_keyboards.BackToAdminManagementKeyboard.Texts.BACK_TO_ADMIN_MANAGEMENT): {
+                    "class": admin_panel_keyboards.AdminManagementKeyboard,
                     "text": _(
                         "<b>🔙 Back to Admin Management</b>\n\n"
                         "You are now back in the Admin Management panel. Manage your admins and permissions here."
                     ),
                 },
-                _(admin_panel_keyboards.BackToBroadcastPanel.Texts.BACK_TO_BROADCAST_PANEL): {
-                    "class": admin_panel_keyboards.BroadcastMessagePanel,
+                _(admin_panel_keyboards.BackToBroadcastPanelKeyboard.Texts.BACK_TO_BROADCAST_PANEL): {
+                    "class": admin_panel_keyboards.BroadcastMessagePanelKeyboard,
                     "text": _(
                         "<b>📢 Back to Broadcast Panel</b>\n\n"
                         "You are now back in the Broadcast Message panel. Send messages to your users here."
                     ),
                 },
-                _(admin_panel_keyboards.BackToChannelManagment.Texts.BACK_TO_CHANNEL_MANAGMENT): {
-                    "class": admin_panel_keyboards.ChannelManagment,
+                _(admin_panel_keyboards.BackToChannelManagementKeyboard.Texts.BACK_TO_CHANNEL_MANAGEMENT): {
+                    "class": admin_panel_keyboards.ChannelManagementKeyboard,
                     "text": _(
                         "<b>📺 Back to Channel Management</b>\n\n"
                         "You are now back in the Channel Management panel. Manage your channels and posts here."
                     ),
                 },
-                _(admin_panel_keyboards.BackToUserManagment.Texts.BACK_TO_USER_MANAGMENT): {
-                    "class": admin_panel_keyboards.UserManagment,
+                _(admin_panel_keyboards.BackToUserManagementKeyboard.Texts.BACK_TO_USER_MANAGEMENT): {
+                    "class": admin_panel_keyboards.UserManagementKeyboard,
                     "text": _(
                         "<b>👥 Back to User Management</b>\n\n"
                         "You are now back in the User Management panel. View and manage your users here."
@@ -57,9 +57,8 @@ async def back_handlers(event: Message):
             if panel_info := BACKS.get(command):
                 
                 panel_class: Optional[Type[KeyboardTextBase | KeyboardCallbackBase]] = panel_info.get("class")
-                text: Optional[str] = panel_info.get("text")
+                message: Optional[str] = panel_info.get("text", message)
                 
-                message: str = text if text else message
                 buttons = panel_class.buttons() if panel_class else buttons
                 
         except Exception as e:

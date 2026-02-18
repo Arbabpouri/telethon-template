@@ -180,13 +180,13 @@ class BackToSettingsManagementKeyboard(KeyboardTextBase):
 class BackToAdminManagementKeyboard(KeyboardTextBase):
 
     class Texts:
-        BACK_TO_ADMIN_MANAGMENT = _("🔙 Back to Admin Management")
+        BACK_TO_ADMIN_MANAGEMENT = _("🔙 Back to Admin Management")
 
     @classmethod
     def buttons(cls) -> List[List[Button]]:
         return [
             [
-                cls.text(_(cls.Texts.BACK_TO_ADMIN_MANAGMENT)),
+                cls.text(_(cls.Texts.BACK_TO_ADMIN_MANAGEMENT)),
             ]
         ]
 
@@ -194,14 +194,14 @@ class BackToAdminManagementKeyboard(KeyboardTextBase):
 class BackToUserManagementKeyboard(KeyboardTextBase):
     
     class Texts:
-        BACK_TO_USER_MANAGMENT = _("🔙 Back to User Management")
+        BACK_TO_USER_MANAGEMENT = _("🔙 Back to User Management")
 
     
     @classmethod
     def buttons(cls):
         return [
             [
-                cls.text(_(cls.Texts.BACK_TO_USER_MANAGMENT)),
+                cls.text(_(cls.Texts.BACK_TO_USER_MANAGEMENT)),
             ]
         ]
 
@@ -224,13 +224,13 @@ class BackToBroadcastPanelKeyboard(KeyboardTextBase):
 class BackToChannelManagementKeyboard(KeyboardTextBase):
     
     class Texts:
-        BACK_TO_CHANNEL_MANAGMENT = _("🔙 Back to Channel Managment")
+        BACK_TO_CHANNEL_MANAGEMENT = _("🔙 Back to Channel Management")
 
     
     @classmethod
     def buttons(cls):
         return [
             [
-                cls.text(_(cls.Texts.BACK_TO_CHANNEL_MANAGMENT)),
+                cls.text(_(cls.Texts.BACK_TO_CHANNEL_MANAGEMENT)),
             ]
         ]

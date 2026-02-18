@@ -37,10 +37,8 @@ async def user_dashboard(event: Message):
             command = event.message.message
             if panel_info := USER_PANELS.get(command):
                 panel_class: Optional[Type[KeyboardTextBase | KeyboardCallbackBase]] = panel_info.get("class")
-                text: Optional[str] = panel_info.get("text")
-                message: str = text if text else message
+                message: str = panel_info.get("text", message)
                 buttons = panel_class.buttons() if panel_class else buttons
-                
                 
         except Exception as e:
             await user_service.delete_user_cache(telegram_user_id=event.sender_id)
