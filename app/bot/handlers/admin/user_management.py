@@ -24,31 +24,31 @@ async def user_management(event: Message) -> None:
             
             USER_COMMANDS = {
                 _(UserManagementKeyboard.Texts.SEARCH): {
-                    "state": States.SEARCH_USER,
+                    "state": States.SEARCH_USER.value,
                     "message": _("🔍 Please enter the Telegram ID of the user you want to search for 📝."),
                 },
                 _(UserManagementKeyboard.Texts.BAN): {
-                    "state": States.BAN_USER,
+                    "state": States.BAN_USER.value,
                     "message": _("⛔ Please enter the Telegram ID of the user you want to ban 📝."),
                 },
                 _(UserManagementKeyboard.Texts.UNBAN): {
-                    "state": States.UNBAN_USER,
+                    "state": States.UNBAN_USER.value,
                     "message": _("✅ Please enter the Telegram ID of the user you want to unban 📝."),
                 },
                 _(UserManagementKeyboard.Texts.INCREASE_BALANCE): {
-                    "state": States.INCREASE_USER_BALANCE_GET_USER,
+                    "state": States.INCREASE_USER_BALANCE_GET_USER.value,
                     "message": _("💰 Please enter the amount to increase the user's balance by 💵."),
                 },
                 _(UserManagementKeyboard.Texts.DECREASE_BALANCE): {
-                    "state": States.DECREASE_USER_BALANCE_GET_USER,
+                    "state": States.DECREASE_USER_BALANCE_GET_USER.value,
                     "message": _("💸 Please enter the amount to decrease the user's balance by 💵."),
                 },
                 _(UserManagementKeyboard.Texts.GIVE_BALANCE_TO_ALL): {
-                    "state": States.GIVE_BALANCE_TO_ALL,
+                    "state": States.GIVE_BALANCE_TO_ALL.value,
                     "message": _("🎁 Please enter the amount to give to all users 💰."),
                 },
                 _(UserManagementKeyboard.Texts.TAKE_BALANCE_FROM_ALL): {
-                    "state": States.TAKE_BALANCE_FROM_ALL,
+                    "state": States.TAKE_BALANCE_FROM_ALL.value,
                     "message": _("⚡ Please enter the amount to take from all users 💸."),
                 },
             }
@@ -111,7 +111,7 @@ async def user_mgmt_get_user_id(event: Message) -> None:
             
             state = user_cache.state
                 
-            if state == States.SEARCH_USER:
+            if state == States.SEARCH_USER.value:
                 await user_service.delete_user_cache(telegram_user_id=event.sender_id)
                 message = _(
                     "🔍 User Information:\n\n"
@@ -128,7 +128,7 @@ async def user_mgmt_get_user_id(event: Message) -> None:
                 buttons = BackToUserManagementKeyboard.buttons()
                 return
 
-            elif state == States.BAN_USER:
+            elif state == States.BAN_USER.value:
                 banned = await user_service.update_user(telegram_user_id=user_id, is_banned=True)
                 if banned:
                     await user_service.delete_user_cache(telegram_user_id=event.sender_id)
@@ -139,7 +139,7 @@ async def user_mgmt_get_user_id(event: Message) -> None:
                 buttons = BackToUserManagementKeyboard.buttons()
                 return
 
-            elif state == States.UNBAN_USER:
+            elif state == States.UNBAN_USER.value:
                 unbanned = await user_service.update_user(telegram_user_id=user_id, is_banned=False)
                 if unbanned:
                     await user_service.delete_user_cache(telegram_user_id=event.sender_id)
@@ -150,19 +150,19 @@ async def user_mgmt_get_user_id(event: Message) -> None:
                 buttons = BackToUserManagementKeyboard.buttons()
                 return
 
-            elif state == States.INCREASE_USER_BALANCE_GET_USER:
+            elif state == States.INCREASE_USER_BALANCE_GET_USER.value:
                 await user_service.set_user_cache(
                     telegram_user_id=event.sender_id, 
-                    state=States.INCREASE_USER_BALANCE_GET_AMOUNT
+                    state=States.INCREASE_USER_BALANCE_GET_AMOUNT.value
                 )
                 message = _("💰 Please enter the amount to increase balance for user ID <b>%(user_id)d</b>.") % {"user_id": user_id}
                 buttons = BackToUserManagementKeyboard.buttons()
                 return
 
-            elif state == States.DECREASE_USER_BALANCE_GET_USER:
+            elif state == States.DECREASE_USER_BALANCE_GET_USER.value:
                 await user_service.set_user_cache(
                     telegram_user_id=event.sender_id, 
-                    state=States.DECREASE_USER_BALANCE_GET_AMOUNT
+                    state=States.DECREASE_USER_BALANCE_GET_AMOUNT.value
                 )
                 message = _("💸 Please enter the amount to decrease balance for user ID <b>%(user_id)d</b>.") % {"user_id": user_id}
                 buttons = BackToUserManagementKeyboard.buttons()
