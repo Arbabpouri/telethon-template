@@ -37,6 +37,11 @@ async def ensure_user_in_db(event: Message | events.CallbackQuery.Event) -> None
         )
         check_memberships_from_telegram = True
     
+    if isinstance(event, events.CallbackQuery):
+        parse = ChannelMembership.parse_data(event.data)
+        if parse and parse[0] == ChannelMembership.Actions.CHECK:
+            await event.delete()
+    
     channels = await channel_service.get_all_channels()
     channels = [channel async for channel in channels]
     channel_ids = [channel.telegram_channel_id for channel in channels]
