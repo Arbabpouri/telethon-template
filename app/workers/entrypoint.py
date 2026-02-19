@@ -1,10 +1,12 @@
 import argparse
+from arq import cron
 from telethon import TelegramClient
 from app.infrastructure.logging.logger import get_logger
 from app.infrastructure.telegram.bot_client import bot
 from app.core.settings import settings
 from app.workers.queue import REDIS_SETTINGS
 from app.workers.tasks.send_message_to_user import send_message_to_user, forward_message_to_user
+from app.workers.tasks.membership_check import membershop_checker
 
 logger = get_logger(__name__)
 
@@ -47,6 +49,9 @@ class WorkerSettings:
     functions = [
         send_message_to_user,
         forward_message_to_user,
+    ]
+    cron_jobs = [
+        cron(membershop_checker, hour=None, minute=0, second=0, microsecond=0),
     ]
     retry_jobs = True
     job_timeout = 500
