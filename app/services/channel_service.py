@@ -10,7 +10,7 @@ class _ChannelService(DbServiceBase):
         self.__db_repo: ChannelSqlRepo
     
     async def get_all_channels(self) -> AsyncGenerator[ChannelModelDomain | None]:
-        return await self.__db_repo.get_all()
+        return self.__db_repo.get_all()
     
     async def get_channel(self, telegram_channel_id: int) -> ChannelModelDomain | None:
         channel = await self.__db_repo.get_by_telegram_channel_id(telegram_channel_id=telegram_channel_id)

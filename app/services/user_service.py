@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Optional, AsyncGenerator
 from app.services.base import DbServiceBase
 from app.repositories.db.user_repo import UserSqlRepo
@@ -29,13 +30,13 @@ class _UserService(DbServiceBase):
         return user
     
     async def update_users_balance(self, amount: int) -> AsyncGenerator[UserModelDomain, None]:
-        return await self.__db_repo.update_users_balance(amount=int(amount))
+        return self.__db_repo.update_users_balance(amount=int(amount))
 
     async def get_all_telegram_user_ids(self) -> AsyncGenerator[int, None]:
-        return await self.__db_repo.get_all_telegram_user_ids()
+        return self.__db_repo.get_all_telegram_user_ids()
     
     async def get_admins(self) -> AsyncGenerator[UserModelDomain, None]: # type: ignore
-        return await self.__db_repo.get_admins()
+        return self.__db_repo.get_admins()
     
     async def add_user(
         self, 
@@ -110,6 +111,13 @@ class _UserService(DbServiceBase):
     
     async def delete_user_cache(self, telegram_user_id: int) -> bool:
         await self.__cache_repo.delete(identifier=int(telegram_user_id))
+
+    async def get_user_with_last_check_membership_datetime(
+        self, 
+        from_datetime: Optional[datetime] = None, 
+        to_datetime: Optional[datetime] = None,
+    ) -> AsyncGenerator[UserModelDomain, None]:
+        return await self.__db_repo.get_user_with_last_check_membership_datetime(from_datetime=from_datetime, to_datetime=to_datetime)
 
 
 user_service = _UserService()
