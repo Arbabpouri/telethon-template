@@ -11,6 +11,7 @@ from app.bot.handlers.admin import user_management
 from app.bot.handlers.admin import broadcast_message_panel
 from app.bot.handlers.admin import channel_management
 from app.bot.handlers.admin import settings_management
+from app.bot.handlers.channels import join_left_checker
 from app.bot.keyboards.commands import Commands
 from app.core.states import States
 
@@ -59,6 +60,22 @@ def register_all_handlers() -> None:
                 buttons_texts=[
                     Commands.CMD_ADMIN,
                 ]
+            )
+        ),
+    )
+    
+    # endregion
+
+    # region channel chat action (join/left)
+    
+    bot.add_event_handler(
+        callback=join_left_checker.join_left_check, 
+        event=events.ChatAction(
+            func=lambda e: set_filter(
+                event=e,
+                is_private=False,
+                is_group=False,
+                is_channel=True,
             )
         ),
     )
