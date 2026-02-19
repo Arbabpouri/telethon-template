@@ -1,6 +1,6 @@
-from pydantic import BaseModel
 import abc
-from typing import Optional, List, Type, Tuple, final
+from pydantic import BaseModel, ValidationError
+from typing import Optional, List, Tuple, final
 from telethon import Button
 from telethon.types import KeyboardButtonCallback, KeyboardButtonUrl
 
@@ -91,8 +91,8 @@ class KeyboardCallbackBase(_KeyboardBase, abc.ABC):
         
         try:
             payload = cls.Kwargs.model_validate(payload) if payload else None
-        except:
-            payload = None
+        except ValidationError:
+            return None
 
         return action, payload
     
