@@ -20,6 +20,8 @@ def set_filter(
 ) -> bool:
     
     async def async_inner():
+        
+        user_id: int = event.user_id if isinstance(events.ChatAction) else event.sender_id
     
         if is_private is not None and event.is_private is not is_private:
             return False
@@ -27,9 +29,9 @@ def set_filter(
             return False
         elif is_channel is not None and event.is_channel is not is_channel:
             return False
-        elif is_admin is not None and is_admin is not await user_service.is_admin(telegram_user_id=event.chat_id):
+        elif is_admin is not None and is_admin is not await user_service.is_admin(telegram_user_id=user_id):
             return False
-        elif is_banned is not None and is_banned is not await user_service.is_banned(telegram_user_id=event.chat_id):
+        elif is_banned is not None and is_banned is not await user_service.is_banned(telegram_user_id=user_id):
             return False
         elif buttons_texts is not None:
             
@@ -54,7 +56,7 @@ def set_filter(
             if isinstance(in_states, int):
                 in_states = [in_states]
             
-            state = await user_service.get_state(telegram_user_id=event.chat_id)
+            state = await user_service.get_state(telegram_user_id=user_id)
             if state not in in_states:
                 return False
         
