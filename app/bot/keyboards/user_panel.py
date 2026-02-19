@@ -27,7 +27,7 @@ class ChannelMembership(KeyboardCallbackBase):
         
         buttons.append(
             [
-                cls.inline(text=_("🔃 Check Membership"), action=cls.build_data(cls.Actions.CHECK)),
+                cls.inline(text=_("🔃 Check Membership"), action=cls.Actions.CHECK),
             ]
         )
         
