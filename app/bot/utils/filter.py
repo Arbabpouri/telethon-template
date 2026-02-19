@@ -1,6 +1,7 @@
 import asyncio
 from telethon import events
-from typing import Optional
+from pydantic import BaseModel
+from typing import Optional, Callable, Tuple
 from app.services.user_service import user_service
 from app.core.i18n import async_translate, _
 
@@ -13,6 +14,9 @@ def set_filter(
     is_admin: Optional[bool] = False,
     is_banned: Optional[bool] = False,
     buttons_texts: Optional[list[str] | str] = None,
+    in_states: Optional[list[int] | int] = None,
+    data_parsers: Optional[list[Callable] | Callable] = None,
+    actions: Optional[list[str]] = None,
 ) -> bool:
     
     async def async_inner():
@@ -44,6 +48,46 @@ def set_filter(
                 translated_buttons_texts = [_(button_text) for button_text in buttons_texts]
             if text not in translated_buttons_texts:
                 return False
+        
+        elif in_states is not None:
+            
+            if isinstance(in_states, int):
+                in_states = [in_states]
+            
+            state = await user_service.get_state(telegram_user_id=event.chat_id)
+            if state not in in_states:
+                return False
+        
+        elif data_parsers is not None:
+            
+            if not isinstance(event, events.CallbackQuery.Event):
+                return False
+            
+            if isinstance(data_parsers, Callable):
+                data_parsers = [data_parsers]
+                
+            if isinstance(actions, str):
+                actions = [actions]
+            
+            for parser in data_parsers:
+                
+                parsed: Tuple[str, Optional[BaseModel]] | None = parser()
+                
+                if not parsed:
+                    continue
+                
+                action, _ = parsed
+                
+                if actions is not None:
+                    if action not in actions:
+                        continue
+                
+                break
+            
+            else:
+                return False
+            
+            
         
         return True
         
