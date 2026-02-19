@@ -26,11 +26,11 @@ async def settings_management(event: Message) -> None:
             
             CHANGE_SETTINGS_MAP = {
                 _(SettingsManagementKeyboard.Texts.CHANGE_START_BONUS): {
-                    "state": States.CHANGE_START_BONUS,
+                    "state": States.CHANGE_START_BONUS.value,
                     "message": _("💲 Please send the new start bonus amount.")
                 },
                 _(SettingsManagementKeyboard.Texts.CHANGE_REFERRAL_BONUS): {
-                    "state": States.CHANGE_REFERRAL_BONUS,
+                    "state": States.CHANGE_REFERRAL_BONUS.value,
                     "message": _("💲 Please send the new referral bonus amount.")
                 },
             }
@@ -41,7 +41,7 @@ async def settings_management(event: Message) -> None:
                     message = _(Messages.ERROR_IN_PROCESSING)
                     buttons = SettingsManagementKeyboard.buttons()
                     return
-                await user_service.set_user_state(telegram_user_id=event.sender_id, state=state)
+                await user_service.set_user_cache(telegram_user_id=event.sender_id, state=state)
                 message: str = setting_info.get("message", message)
                 buttons = BackToSettingsManagementKeyboard.buttons()
         
@@ -81,7 +81,7 @@ async def get_settings_management(event: Message) -> None:
                 
             value = int(value)
 
-            if user_cache.state in [States.CHANGE_START_BONUS, States.CHANGE_REFERRAL_BONUS]:
+            if user_cache.state in [States.CHANGE_START_BONUS.value, States.CHANGE_REFERRAL_BONUS.value]:
                 
                 if value < 0:
                     message = _("❌ The amount cannot be negative. Please send a valid number.")
@@ -89,7 +89,7 @@ async def get_settings_management(event: Message) -> None:
 
                 updated = (
                     await settings_service.update_settings(start_bonus=value)
-                    if user_cache.state == States.CHANGE_START_BONUS
+                    if user_cache.state == States.CHANGE_START_BONUS.value
                     else 
                     await settings_service.update_settings(referral_bonus=value)
                 )
