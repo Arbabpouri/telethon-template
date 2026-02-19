@@ -24,8 +24,8 @@ async def broadcast_message_panel_handler(event: Message) -> None:
                             
             if text in [_(BroadcastMessagePanelKeyboard.Texts.SEND_TO_USER), _(BroadcastMessagePanelKeyboard.Texts.FORWARD_TO_USER)]:
                 state = (
-                    States.SEND_MESSAGE_GET_USER_ID if text == _(BroadcastMessagePanelKeyboard.Texts.SEND_TO_USER)
-                    else States.FORWARD_MESSAGE_GET_USER_ID
+                    States.SEND_MESSAGE_GET_USER_ID.value if text == _(BroadcastMessagePanelKeyboard.Texts.SEND_TO_USER)
+                    else States.FORWARD_MESSAGE_GET_USER_ID.value
                 )
                 await user_service.set_user_cache(telegram_user_id=event.sender_id, state=state)
                 message = _("✅ Please enter the Telegram ID of the user you want to send message 📨.")
@@ -34,8 +34,8 @@ async def broadcast_message_panel_handler(event: Message) -> None:
             
             elif text in [_(BroadcastMessagePanelKeyboard.Texts.SEND_TO_USERS), _(BroadcastMessagePanelKeyboard.Texts.FORWARD_TO_USERS)]:
                 state = (
-                    States.SEND_TO_ALL_GET_MESSAGE if text == _(BroadcastMessagePanelKeyboard.Texts.SEND_TO_USERS)
-                    else States.FORWARD_TO_ALL_GET_MESSAGE
+                    States.SEND_TO_ALL_GET_MESSAGE.value if text == _(BroadcastMessagePanelKeyboard.Texts.SEND_TO_USERS)
+                    else States.FORWARD_TO_ALL_GET_MESSAGE.value
                 )
                 await user_service.set_user_cache(telegram_user_id=event.sender_id, state=state)
                 message = _(Messages.GIVE_ME_YOUR_MESSAGE)
@@ -80,11 +80,11 @@ async def get_user_id_for_broadcast_message(event: Message) -> None:
                 buttons = BroadcastMessagePanelKeyboard.buttons()
                 return
             
-            elif user_cache.state in (States.SEND_MESSAGE_GET_USER_ID, States.FORWARD_MESSAGE_GET_USER_ID):
+            elif user_cache.state in (States.SEND_MESSAGE_GET_USER_ID.value, States.FORWARD_MESSAGE_GET_USER_ID.value):
                 user_id = int(user_id)
                 state = (
-                    States.SEND_MESSAGE_GET_MESSAGE if user_cache.state == States.SEND_MESSAGE_GET_USER_ID
-                    else States.FORWARD_MESSAGE_GET_MESSAGE
+                    States.SEND_MESSAGE_GET_MESSAGE.value if user_cache.state == States.SEND_MESSAGE_GET_USER_ID.value
+                    else States.FORWARD_MESSAGE_GET_MESSAGE.value
                 )
                 await user_service.set_user_cache(telegram_user_id=event.sender_id, state=state, target=user_id)
                 message = _(Messages.GIVE_ME_YOUR_MESSAGE)
