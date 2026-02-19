@@ -26,7 +26,7 @@ async def add_channel(event: events.CallbackQuery.Event) -> None:
             
             await user_service.set_user_cache(
                 telegram_user_id=event.sender_id,
-                state=States.ADD_CHANNEL,
+                state=States.ADD_CHANNEL.value,
             )
 
         except Exception as e:
