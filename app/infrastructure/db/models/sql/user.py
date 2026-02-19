@@ -1,6 +1,8 @@
 import shortuuid
+from datetime import datetime, timezone
 from typing import List
-from sqlalchemy import BigInteger, String, ForeignKey, Boolean
+from sqlalchemy import BigInteger, String, ForeignKey, Boolean, DateTime
+from sqlalchemy.sql import func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.infrastructure.db.sql import BaseModelSql
 from app.core.settings import settings
@@ -24,6 +26,20 @@ class UserSqlModel(BaseModelSql):
         foreign_keys=[referred_by_telegram_user_id]
     )
     referrals: Mapped[List["UserSqlModel"]] = relationship("UserSqlModel", back_populates="referred_by")
+    
+    last_datetime_membership_check: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), 
+        nullable=False, 
+        default=lambda: datetime.now(timezone.utc), 
+        server_default=func.now()
+    )
+    
+    created_datetime: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), 
+        nullable=False, 
+        default=lambda: datetime.now(timezone.utc), 
+        server_default=func.now()
+    )
 
 
 from app.infrastructure.db.models.sql.channel import ChannelMemberShipSqlModel

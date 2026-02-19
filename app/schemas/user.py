@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Optional, List
 from app.schemas.base import DomainBase
 
@@ -14,6 +15,8 @@ class UserModelDomain(DomainBase):
     referred_by_telegram_user_id: Optional[int] = None
     referred_by: Optional["UserModelDomain"] = None
     referrals: Optional[List["UserModelDomain"]] = None
+    created_datetime: datetime
+    last_datetime_membership_check: datetime
 
 
 class UserCacheDomain(DomainBase):

@@ -1,8 +1,9 @@
 import abc
-from typing import AsyncGenerator
+from datetime import datetime
+from typing import AsyncGenerator, Optional
 from sqlalchemy import select, update
-from app.infrastructure.db.models.sql.user import UserSqlModel
 from app.repositories.db.base import SqlRepoBase, MongoRepoBase
+from app.infrastructure.db.models.sql.user import UserSqlModel
 from app.schemas.user import UserModelDomain
 
 class UserRepoBase(abc.ABC):
@@ -28,6 +29,15 @@ class UserRepoBase(abc.ABC):
     @abc.abstractmethod
     async def get_user_with_referral_code(self, referral_code: str) -> UserModelDomain | None:
         pass
+
+    @abc.abstractmethod
+    async def get_user_with_last_check_membership_datetime(
+        self, 
+        from_datetime: Optional[datetime] = None, 
+        to_datetime: Optional[datetime] = None,
+    ) -> AsyncGenerator[UserModelDomain, None]:
+        pass
+
 
 class UserSqlRepo(SqlRepoBase[UserModelDomain, UserSqlModel], UserRepoBase):
     
@@ -68,6 +78,27 @@ class UserSqlRepo(SqlRepoBase[UserModelDomain, UserSqlModel], UserRepoBase):
             result = await session.execute(statement=stmt)
             for admin in result.scalars():
                 yield self.domain.model_validate(admin)
+
+    async def get_user_with_last_check_membership_datetime(
+        self, 
+        from_datetime: Optional[datetime] = None, 
+        to_datetime: Optional[datetime] = None,
+    ) -> AsyncGenerator[UserModelDomain, None]:
+        
+        if not from_datetime and not to_datetime:
+            return self.get_all()
+        
+        async with self.__get_conn() as session:
+            stmt = select(self.model)
+            
+            if from_datetime:
+                stmt = stmt.where(self.model.last_datetime_membership_check >= from_datetime)
+            if to_datetime:
+                stmt = stmt.where(self.model.last_datetime_membership_check <= to_datetime)
+            
+            result = await session.execute(statement=stmt)
+            for user in result.scalars():
+                yield user
 
     async def update_users_balance(self, amount: int) -> AsyncGenerator[UserModelDomain, None]:
         async with self.__get_conn() as session:
