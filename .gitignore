@@ -208,3 +208,4 @@ __marimo__/
 
 # telethon session file
 *.session
+*.session-journal
