@@ -1,10 +1,12 @@
 import asyncio
+import nest_asyncio
 from telethon import events
 from pydantic import BaseModel
 from typing import Optional, Callable, Tuple
 from app.services.user_service import user_service
 from app.core.i18n import async_translate, _
 
+nest_asyncio.apply()
 
 def set_filter(
     event,
@@ -88,9 +90,8 @@ def set_filter(
             
             else:
                 return False
-            
-            
-        
+                
         return True
-        
-    return asyncio.run(async_inner())
+    
+    loop = asyncio.get_event_loop()
+    return loop.run_until_complete(async_inner())
