@@ -37,7 +37,7 @@ class Settings(BaseSettings):
     owner_user_id: int = Field(..., alias="OWNER_USER_ID", repr=False)
     admins: list[int] = Field(default_factory=list, alias="ADMINS", repr=False)
     log_chat: Optional[int] = Field(None, alias="SUPPORT_CHAT", repr=False)
-    locale_dir: Path = Field(Path("app/bot/locales"), alias="I18N_PATH")
+    locale_dir: Path = Field(Path("locales"), alias="I18N_PATH")
     default_lang: str = Field("fa", alias="DEFAULT_LANG")
     languages: list[str] = Field(default_factory=lambda: ["fa"], alias="LANGUAGES")
 
