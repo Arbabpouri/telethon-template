@@ -10,7 +10,7 @@ from app.core.settings import settings
 class BaseModelSql(DeclarativeBase):
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
 
-_engine = create_async_engine(settings.sql_dsn, echo=False, future=True) if settings.sql_dsn else None
+_engine = create_async_engine(str(settings.sql_dsn), echo=False, future=True) if settings.sql_dsn else None
 
 _AsyncSessionLocal: Type[AsyncSession] = sessionmaker(
     bind=_engine,
