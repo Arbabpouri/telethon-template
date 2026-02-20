@@ -81,6 +81,7 @@ class _UserService(DbServiceBase):
             return None
         
         user_domain = UserModelDomain(
+            id=existing_user.id,
             telegram_user_id=telegram_user_id,
             balance=existing_user.balance if balance is None else balance,
             is_admin=existing_user.is_admin if is_admin is None else is_admin,

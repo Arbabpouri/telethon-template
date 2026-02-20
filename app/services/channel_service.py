@@ -47,6 +47,7 @@ class _ChannelService(DbServiceBase):
             return None
         
         channel_domain = ChannelModelDomain(
+            id=existing_channel.id,
             telegram_user_id=telegram_channel_id,
             channel_name=existing_channel.channel_name if channel_name is None else channel_name,
             channel_url=existing_channel.channel_url if channel_url is None else channel_url,
