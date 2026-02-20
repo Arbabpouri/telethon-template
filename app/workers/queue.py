@@ -6,8 +6,8 @@ from app.infrastructure.logging.logger import get_logger
 
 logger = get_logger(__name__)
 
-REDIS_SETTINGS = RedisSettings.from_dsn(settings.redis_worker_dsn)
-logger.info(f"Worker Redis DSN: {settings.redis_worker_dsn}")
+REDIS_SETTINGS = RedisSettings.from_dsn(str(settings.redis_worker_dsn))
+logger.info(f"Worker Redis DSN: {str(settings.redis_worker_dsn)}")
 
 class QueueFactory:
     _pool: ArqRedis | None = None
