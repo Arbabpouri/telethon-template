@@ -1,7 +1,5 @@
-from typing import Optional
 from datetime import datetime
 from app.schemas.base import DomainBase
-from app.schemas.user import UserModelDomain
 
 
 class ChannelModelDomain(DomainBase):
@@ -13,6 +11,4 @@ class ChannelModelDomain(DomainBase):
 
 class ChannelMemberShipModelDomain(DomainBase):
     telegram_user_id: int
-    telegram_user: Optional[UserModelDomain] = None
     telegram_channel_id: int
-    telegram_channel: Optional[ChannelModelDomain] = None
