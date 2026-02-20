@@ -10,6 +10,7 @@ dependencies = [
     "asyncpg>=0.31.0",
     "babel>=2.18.0",
     "beanie>=2.0.1",
+    "nest-asyncio>=1.6.0",
     "orjson>=3.11.6",
     "pydantic>=2.12.5",
     "pydantic-settings>=2.12.0",
