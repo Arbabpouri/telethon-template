@@ -92,6 +92,7 @@ class SqlRepoBase[TDomain, TModelOrDoc](RepoBase[TDomain, TModelOrDoc]):
         async with self._get_conn() as session:
             add_item = self.model(**obj.model_dump())
             session.add(add_item)
+            await session.commit()
             await session.refresh(add_item)
             return obj
     

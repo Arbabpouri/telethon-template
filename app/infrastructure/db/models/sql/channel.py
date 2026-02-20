@@ -18,7 +18,7 @@ class ChannelSqlModel(BaseModelSql):
         default=lambda: datetime.now(timezone.utc), 
         server_default=func.now()
     )
-    members_in_channel: Mapped[List["ChannelMemberShipSqlModel"]] = relationship(back_populates="telegram_group")
+    members_in_channel: Mapped[List["ChannelMemberShipSqlModel"]] = relationship(back_populates="telegram_channel")
 
 
 class ChannelMemberShipSqlModel(BaseModelSql):

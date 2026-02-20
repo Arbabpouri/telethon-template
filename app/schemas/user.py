@@ -10,13 +10,13 @@ class UserModelDomain(DomainBase):
     is_banned: bool
     channels_joind: Optional["ChannelMemberShipModelDomain"] = None
     language: str
-    referral_code: str
+    referral_code: Optional[str] = None
     referral_reward_given: Optional[bool] = None
     referred_by_telegram_user_id: Optional[int] = None
     referred_by: Optional["UserModelDomain"] = None
     referrals: Optional[List["UserModelDomain"]] = None
-    created_datetime: datetime
-    last_datetime_membership_check: datetime
+    created_datetime: Optional[datetime] = None
+    last_datetime_membership_check: Optional[datetime] = None
 
 
 class UserCacheDomain(DomainBase):

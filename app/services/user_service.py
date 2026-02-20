@@ -60,7 +60,7 @@ class _UserService(DbServiceBase):
                 referred_by=referred_by,
                 referral_reward_given=referral_reward_given,
             )
-            user = self.__db_repo.create(obj=user_domain)
+            user = await self.__db_repo.create(obj=user_domain)
         
         return user
         
