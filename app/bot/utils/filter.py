@@ -30,8 +30,8 @@ def set_filter(
 
         if isinstance(event, (events.CallbackQuery.Event, events.NewMessage.Event)):
             user_id = event.sender_id
-        elif isinstance(event, events.ChatAction.Event) and hasattr(event, 'user_id'):
-            user_id = events.user_id
+        elif isinstance(event, events.ChatAction.Event):
+            user_id = event.user_id
         else:
             return False
         
