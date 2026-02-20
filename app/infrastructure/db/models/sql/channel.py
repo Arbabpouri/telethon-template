@@ -4,7 +4,6 @@ from sqlalchemy import BigInteger, String, DateTime, ForeignKey, UniqueConstrain
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
 from app.infrastructure.db.sql import BaseModelSql
-from app.infrastructure.db.models.sql.user import UserSqlModel
 
 
 class ChannelSqlModel(BaseModelSql):
@@ -20,6 +19,24 @@ class ChannelSqlModel(BaseModelSql):
         server_default=func.now()
     )
     members_in_channel: Mapped[List["ChannelMemberShipSqlModel"]] = relationship(back_populates="telegram_group")
+
+
+class ChannelMemberShipSqlModel(BaseModelSql):
+    __tablename__ = "channel_memberships"
+
+    telegram_user_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("users.telegram_user_id"),
+        nullable=False
+    )
+    telegram_user: Mapped["UserSqlModel"] = relationship(back_populates="channels_joind")
+
+    telegram_channel_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("channels_locked.telegram_channel_id"),
+        nullable=False
+    )
+    telegram_channel: Mapped["ChannelSqlModel"] = relationship(back_populates="members_in_channel")
     
     __table_args__ = (
         UniqueConstraint(
@@ -30,9 +47,5 @@ class ChannelSqlModel(BaseModelSql):
     )
 
 
-class ChannelMemberShipSqlModel(BaseModelSql):
-    __tablename__ = "channel_memberships"
-    telegram_user_id: Mapped[int] = ForeignKey("users.telegram_user_id")
-    telegram_user: Mapped["UserSqlModel"] = relationship(back_populates="channels_joind")
-    telegram_channel_id: Mapped[int] = ForeignKey()
-    telegram_channel: Mapped["ChannelSqlModel"] = relationship(back_populates="members_in_channel")
+
+from app.infrastructure.db.models.sql.user import UserSqlModel
