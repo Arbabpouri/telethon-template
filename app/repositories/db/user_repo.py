@@ -86,7 +86,7 @@ class UserSqlRepo(SqlRepoBase[UserModelDomain, UserSqlModel], UserRepoBase):
     ) -> AsyncGenerator[UserModelDomain, None]:
         
         if not from_datetime and not to_datetime:
-            return self.get_all()
+            yield self.get_all()
         
         async with self.__get_conn() as session:
             stmt = select(self.model)
