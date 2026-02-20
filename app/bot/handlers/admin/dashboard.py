@@ -18,11 +18,11 @@ logger = get_logger(__file__)
 async def admin_dashboard(event: Message) -> None:
     await user_service.delete_user_cache(telegram_user_id=event.sender_id)
     async with async_translate(user_id=event.sender_id):
-        try:
+        try:            
             
             # Define the mapping of commands to panels and their corresponding classes and texts, user _ function for translation
             ADMIN_PANELS: Dict[str, Dict[str, str | Type[KeyboardTextBase | KeyboardCallbackBase] | None]] = {
-                Commands.CMD_START: {
+                Commands.CMD_ADMIN: {
                     "class": admin_panel_keyboards.AdminPanelKeyboard,
                     "text": _(
                         "<b>👋 Welcome Admin!</b>\n\n"
@@ -80,7 +80,7 @@ async def admin_dashboard(event: Message) -> None:
             panel_class: Optional[Type[KeyboardTextBase | KeyboardCallbackBase]] = panel_info.get("class")
             message: str = panel_info.get("text", message)
             
-            if isinstance(panel_class, admin_panel_keyboards.ChannelManagementKeyboard):
+            if panel_class == admin_panel_keyboards.ChannelManagementKeyboard:
                 channels = await channel_service.get_all_channels()
                 channels = [channel async for channel in channels]
                 buttons = panel_class.buttons(channels=channels)

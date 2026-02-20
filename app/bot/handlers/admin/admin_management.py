@@ -7,6 +7,7 @@ from app.infrastructure.logging.logger import get_logger
 from app.services.user_service import user_service
 from app.core.states import States
 from app.constants.text_common import Messages
+from app.core.settings import settings
 
 logger = get_logger(__file__)
 
@@ -133,6 +134,12 @@ async def add_del_admin(event: Message) -> None:
                             message = _(Messages.USER_NOT_EXISTING_WITH_THIS_USER_ID) % {'user_id': user_id}
                             buttons = BackToAdminManagementKeyboard.buttons()
                             return
+                        if isinstance(settings.owner_user_id, int):
+                            if settings.owner_user_id == user_id:
+                                message = _("❌ You can't remove owner")
+                                buttons = BackToAdminManagementKeyboard.buttons()
+                                return
+                        
                         deleted = await user_service.update_user(
                             telegram_user_id=user_id,
                             is_admin=False

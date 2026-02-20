@@ -10,8 +10,8 @@ from app.core.settings import settings
 class _UserService(DbServiceBase):
     
     def __init__(self, db_repo: UserSqlRepo = UserSqlRepo()):  # TODO: add UserMongoRepo later
-        self.__db_repo = db_repo
-        self.__cache_repo = UserCacheRepo()
+        self._db_repo = db_repo
+        self._cache_repo = UserCacheRepo()
         
     async def is_admin(self, telegram_user_id: int) -> bool:
         user = await self.get_user(telegram_user_id=telegram_user_id)
@@ -22,21 +22,19 @@ class _UserService(DbServiceBase):
         return user.is_banned if user else False
     
     async def get_user(self, telegram_user_id: int) -> UserModelDomain | None:
-        user = await self.__db_repo.get_by_telegram_user_id(telegram_user_id=telegram_user_id)
-        return user
+        return await self._db_repo.get_by_telegram_user_id(telegram_user_id=telegram_user_id)
     
     async def get_user_with_referral_code(self, referral_code: str) -> UserModelDomain | None:
-        user = await self.__db_repo.get_user_with_referral_code(referral_code=referral_code)
-        return user
+        return await self._db_repo.get_user_with_referral_code(referral_code=referral_code)
     
     async def update_users_balance(self, amount: int) -> AsyncGenerator[UserModelDomain, None]:
-        return self.__db_repo.update_users_balance(amount=int(amount))
+        return self._db_repo.update_users_balance(amount=int(amount))
 
     async def get_all_telegram_user_ids(self) -> AsyncGenerator[int, None]:
-        return self.__db_repo.get_all_telegram_user_ids()
+        return self._db_repo.get_all_telegram_user_ids()
     
     async def get_admins(self) -> AsyncGenerator[UserModelDomain, None]: # type: ignore
-        return self.__db_repo.get_admins()
+        return self._db_repo.get_admins()
     
     async def add_user(
         self, 
@@ -60,7 +58,7 @@ class _UserService(DbServiceBase):
                 referred_by=referred_by,
                 referral_reward_given=referral_reward_given,
             )
-            user = await self.__db_repo.create(obj=user_domain)
+            user = await self._db_repo.create(obj=user_domain)
         
         return user
         
@@ -71,8 +69,8 @@ class _UserService(DbServiceBase):
         is_admin: Optional[bool] = None,
         is_banned: Optional[bool] = None,
         language: Optional[str] = None,
-        referred_by: Optional[int] = None,
         referral_reward_given: Optional[bool] = None,
+        last_datetime_membership_check: Optional[datetime] = None,
     ) -> UserModelDomain | None:
         
         existing_user  = await self.get_user(telegram_user_id=telegram_user_id)
@@ -87,38 +85,38 @@ class _UserService(DbServiceBase):
             is_admin=existing_user.is_admin if is_admin is None else is_admin,
             is_banned=existing_user.is_banned if is_banned is None else is_banned,
             language=existing_user.language if language is None else language,
-            referred_by=existing_user.referred_by if referred_by is None else referred_by,
             referral_reward_given=existing_user.referral_reward_given if referral_reward_given is None else referral_reward_given,
+            last_datetime_membership_check=existing_user.last_datetime_membership_check if last_datetime_membership_check is None else last_datetime_membership_check
         )
         
-        update_user_data = await self.__db_repo.update(user_domain)
+        update_user_data = await self._db_repo.update(user_domain)
         return update_user_data
         
     async def delete_user(self, telegram_user_id: int) -> bool:
         existing_user = await self.get_user(telegram_user_id=telegram_user_id)
         if not existing_user:
             return False
-        return await self.__db_repo.delete(existing_user)
+        return await self._db_repo.delete(existing_user)
 
     async def get_user_cache(self, telegram_user_id: int) -> UserCacheDomain | None:
-        return await self.__cache_repo.get(identifier=int(telegram_user_id))
+        return await self._cache_repo.get(identifier=int(telegram_user_id))
         
     async def set_user_cache(self, telegram_user_id: int, state: int, target: int | str | None = None) -> UserCacheDomain | None:
         data = UserCacheDomain(
             state=int(state),
             target=target,
         )
-        return await self.__cache_repo.set(identifier=int(telegram_user_id), obj=data)
+        return await self._cache_repo.set(identifier=int(telegram_user_id), obj=data)
     
     async def delete_user_cache(self, telegram_user_id: int) -> bool:
-        await self.__cache_repo.delete(identifier=int(telegram_user_id))
+        await self._cache_repo.delete(identifier=int(telegram_user_id))
 
     async def get_user_with_last_check_membership_datetime(
         self, 
         from_datetime: Optional[datetime] = None, 
         to_datetime: Optional[datetime] = None,
     ) -> AsyncGenerator[UserModelDomain, None]:
-        return await self.__db_repo.get_user_with_last_check_membership_datetime(from_datetime=from_datetime, to_datetime=to_datetime)
+        return await self._db_repo.get_user_with_last_check_membership_datetime(from_datetime=from_datetime, to_datetime=to_datetime)
 
 
 user_service = _UserService()

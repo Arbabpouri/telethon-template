@@ -107,7 +107,7 @@ class SqlRepoBase[TDomain, TModelOrDoc](RepoBase[TDomain, TModelOrDoc]):
                 return None
 
             columns = set(item.__table__.columns.keys())
-            model_field = set(obj.__annotations__.keys())
+            model_field = set(obj.model_dump(exclude_none=True).keys())
             
             common_fields = columns.intersection(model_field)
             
@@ -120,6 +120,7 @@ class SqlRepoBase[TDomain, TModelOrDoc](RepoBase[TDomain, TModelOrDoc]):
             
             stmt = update(self.model).where(self.model.id == obj.id).values(**update_data)
             await session.execute(statement=stmt)
+            await session.commit()
             await session.refresh(item)
             return obj
 

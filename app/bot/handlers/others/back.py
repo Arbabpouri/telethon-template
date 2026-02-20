@@ -1,7 +1,7 @@
 from typing import Dict, Optional, Type
 from telethon import events
 from telethon.custom import Message
-from app.constants.text_common import Messages
+from app.constants.text_common import Messages, ButtonsTexts
 from app.infrastructure.telegram.bot_client import bot
 from app.core.i18n import async_translate, _
 from app.services.user_service import user_service
@@ -51,6 +51,13 @@ async def admin_back_handlers(event: Message):
                         "<b>👥 Back to User Management</b>\n\n"
                         "You are now back in the User Management panel. View and manage your users here."
                     ),
+                },
+                _(ButtonsTexts.BACK_TO_ADMIN_PANEL): {
+                    "class": admin_panel_keyboards.AdminPanelKeyboard,
+                    "text": _(
+                        "<b>👑 Back to Admin Panel</b>\n\n"
+                        "You are now back in the Admin panel. View and manage your bot here."
+                    )
                 },
             }
             

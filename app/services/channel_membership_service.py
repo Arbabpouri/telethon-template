@@ -7,10 +7,10 @@ class _ChannelMemberShipService(DbServiceBase):
     
     def __init__(self, db_repo: ChannelMemberShipSqlRepo = ChannelMemberShipSqlRepo()):
         super().__init__(db_repo=db_repo)
-        self.__db_repo: ChannelMemberShipSqlRepo
+        self._db_repo: ChannelMemberShipSqlRepo
         
     async def get_membership(self, telegram_user_id: int, telegram_channel_id: int) -> ChannelMemberShipModelDomain | None:
-        membership  = await self.__db_repo.get_by_telegram_id(
+        membership  = await self._db_repo.get_by_telegram_id(
             telegram_user_id=telegram_user_id, 
             telegram_channel_id=telegram_channel_id,
         )
@@ -29,7 +29,7 @@ class _ChannelMemberShipService(DbServiceBase):
             telegram_channel_id=telegram_channel_id,
         )
         
-        created  = await self.__db_repo.create(obj=new_membership)
+        created  = await self._db_repo.create(obj=new_membership)
         return created 
     
     async def remove_membership(self, telegram_user_id: int, telegram_channel_id: int) -> bool:
@@ -39,7 +39,7 @@ class _ChannelMemberShipService(DbServiceBase):
         )
         if not existing:
             return False
-        deleted  = await self.__db_repo.delete(obj=existing)
+        deleted  = await self._db_repo.delete(obj=existing)
         return deleted 
     
     async def check_memberships(self, telegram_user_id: int, telegram_channel_id: list[int] | int) -> list[int]:
@@ -49,7 +49,7 @@ class _ChannelMemberShipService(DbServiceBase):
         elif not telegram_channel_id:
             return []
         
-        return await self.__db_repo.check_memberships(
+        return await self._db_repo.check_memberships(
             telegram_user_id=telegram_user_id, 
             telegram_channel_ids=telegram_channel_id,
         )

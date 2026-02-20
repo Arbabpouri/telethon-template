@@ -71,7 +71,7 @@ def _setup_logging() -> None:
     root_logger.setLevel(log_level)
 
     # Silence noisy loggers
-    logging.getLogger("aiogram").setLevel(logging.INFO)
+    logging.getLogger("telethon").setLevel(logging.INFO)
     logging.getLogger("motor").setLevel(logging.WARNING)
     logging.getLogger("pymongo").setLevel(logging.WARNING)
 

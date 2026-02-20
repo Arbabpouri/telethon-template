@@ -37,11 +37,11 @@ async def user_management(event: Message) -> None:
                 },
                 _(UserManagementKeyboard.Texts.INCREASE_BALANCE): {
                     "state": States.INCREASE_USER_BALANCE_GET_USER.value,
-                    "message": _("💰 Please enter the amount to increase the user's balance by 💵."),
+                    "message": _("💰 Please enter the Telemgram ID to increase the user's balance by 💵."),
                 },
                 _(UserManagementKeyboard.Texts.DECREASE_BALANCE): {
                     "state": States.DECREASE_USER_BALANCE_GET_USER.value,
-                    "message": _("💸 Please enter the amount to decrease the user's balance by 💵."),
+                    "message": _("💸 Please enter the Telegram ID to decrease the user's balance by 💵."),
                 },
                 _(UserManagementKeyboard.Texts.GIVE_BALANCE_TO_ALL): {
                     "state": States.GIVE_BALANCE_TO_ALL.value,
@@ -125,10 +125,15 @@ async def user_mgmt_get_user_id(event: Message) -> None:
                     "is_admin": "✅ Yes" if existing_user.is_admin else "❌ No",
                     "is_banned": "⚠️ Yes" if existing_user.is_banned else "✅ No",
                 }
-                buttons = BackToUserManagementKeyboard.buttons()
+                buttons = UserManagementKeyboard.buttons()
                 return
 
             elif state == States.BAN_USER.value:
+                if user_id == event.sender_id:
+                    message = _("⚠ You can't ban your self.")
+                    buttons = BackToUserManagementKeyboard.buttons()
+                    return
+                
                 banned = await user_service.update_user(telegram_user_id=user_id, is_banned=True)
                 if banned:
                     await user_service.delete_user_cache(telegram_user_id=event.sender_id)
@@ -140,6 +145,10 @@ async def user_mgmt_get_user_id(event: Message) -> None:
                 return
 
             elif state == States.UNBAN_USER.value:
+                if user_id == event.sender_id:
+                    message = _("⚠ You can't unban your self.")
+                    buttons = BackToUserManagementKeyboard.buttons()
+                    return
                 unbanned = await user_service.update_user(telegram_user_id=user_id, is_banned=False)
                 if unbanned:
                     await user_service.delete_user_cache(telegram_user_id=event.sender_id)
@@ -198,7 +207,7 @@ async def balance_update(event: Message) -> None:
             amount: str = str(event.message.message)
             
             if not amount.isdigit():
-                message = _("")
+                message = _("❌ Amount must be number 💰.")
                 buttons = BackToUserManagementKeyboard.buttons()
                 return
             
@@ -212,13 +221,13 @@ async def balance_update(event: Message) -> None:
                 buttons = UserManagementKeyboard.buttons()
                 return
             
-            elif user_cache.state in (States.INCREASE_USER_BALANCE_GET_AMOUNT, States.DECREASE_USER_BALANCE_GET_AMOUNT,) and user_cache.target:
+            elif user_cache.state in (States.INCREASE_USER_BALANCE_GET_AMOUNT.value, States.DECREASE_USER_BALANCE_GET_AMOUNT.value,) and user_cache.target:
 
                 user = await user_service.get_user(
                     telegram_user_id=int(user_cache.target)
                 )
 
-                is_increase = user_cache.state == States.INCREASE_USER_BALANCE_GET_AMOUNT
+                is_increase = user_cache.state == States.INCREASE_USER_BALANCE_GET_AMOUNT.value
                 new_balance = user.balance + amount if is_increase else user.balance - amount
 
                 update_balance = await user_service.update_user(
@@ -272,9 +281,9 @@ async def balance_update(event: Message) -> None:
 
                 return
 
-            elif user_cache.state in (States.INCREASE_USER_BALANCE_GET_AMOUNT, States.DECREASE_USER_BALANCE_GET_AMOUNT,):
+            elif user_cache.state in (States.INCREASE_USER_BALANCE_GET_AMOUNT.value, States.DECREASE_USER_BALANCE_GET_AMOUNT.value,):
                 
-                is_increase = user_cache.state == States.GIVE_BALANCE_TO_ALL
+                is_increase = user_cache.state == States.GIVE_BALANCE_TO_ALL.value
                 new_balance = amount if is_increase else - amount
                 
                 update_balance = await user_service.update_users_balance(amount=amount)

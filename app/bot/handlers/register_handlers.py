@@ -14,6 +14,7 @@ from app.bot.handlers.admin import settings_management
 from app.bot.handlers.channels import join_left_checker
 from app.bot.keyboards.commands import Commands
 from app.core.states import States
+from app.constants.text_common import ButtonsTexts
 
 def register_all_handlers() -> None:
     
@@ -41,24 +42,11 @@ def register_all_handlers() -> None:
                 e,
                 is_admin=True,
                 buttons_texts=[
+                    ButtonsTexts.BACK_TO_ADMIN_PANEL,
                     admin_panel_keyboards.BackToAdminManagementKeyboard.Texts.BACK_TO_ADMIN_MANAGEMENT,
                     admin_panel_keyboards.BackToBroadcastPanelKeyboard.Texts.BACK_TO_BROADCAST_PANEL,
                     admin_panel_keyboards.BackToChannelManagementKeyboard.Texts.BACK_TO_CHANNEL_MANAGEMENT,
                     admin_panel_keyboards.BackToUserManagementKeyboard.Texts.BACK_TO_USER_MANAGEMENT,
-                ]
-            )
-        ),
-    )
-    
-    bot.add_event_handler(
-        callback=back_handlers.user_back_handlers, 
-        event=events.NewMessage(
-            incoming=True,
-            func=lambda e: set_filter(
-                e,
-                is_admin=True,
-                buttons_texts=[
-                    Commands.CMD_ADMIN,
                 ]
             )
         ),
@@ -92,7 +80,7 @@ def register_all_handlers() -> None:
                 event=e, 
                 is_admin=True,
                 buttons_texts=[
-                    admin_dashboard.Commands.CMD_START,
+                    admin_dashboard.Commands.CMD_ADMIN,
                     admin_panel_keyboards.AdminPanelKeyboard.Texts.ADMIN_MANAGEMENT,
                     admin_panel_keyboards.AdminPanelKeyboard.Texts.USER_MANAGEMENT,
                     admin_panel_keyboards.AdminPanelKeyboard.Texts.BROADCAST_MESSAGE_PANEL,

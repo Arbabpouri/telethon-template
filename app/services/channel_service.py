@@ -7,13 +7,13 @@ class _ChannelService(DbServiceBase):
     
     def __init__(self, db_repo: ChannelSqlRepo = ChannelSqlRepo()):  # TODO: add UserMongoRepo later
         super().__init__(db_repo=db_repo)
-        self.__db_repo: ChannelSqlRepo
+        self._db_repo: ChannelSqlRepo
     
     async def get_all_channels(self) -> AsyncGenerator[ChannelModelDomain | None]:
-        return self.__db_repo.get_all()
+        return self._db_repo.get_all()
     
     async def get_channel(self, telegram_channel_id: int) -> ChannelModelDomain | None:
-        channel = await self.__db_repo.get_by_telegram_channel_id(telegram_channel_id=telegram_channel_id)
+        channel = await self._db_repo.get_by_telegram_channel_id(telegram_channel_id=telegram_channel_id)
         return channel
     
     async def add_channel(
@@ -30,7 +30,7 @@ class _ChannelService(DbServiceBase):
                 channel_name=channel_name,
                 channel_url=channel_url,
             )
-            channel = self.__db_repo.create(obj=channel_domain)
+            channel = self._db_repo.create(obj=channel_domain)
         
         return channel
         
@@ -53,14 +53,14 @@ class _ChannelService(DbServiceBase):
             channel_url=existing_channel.channel_url if channel_url is None else channel_url,
         )
         
-        update_channel_data = await self.__db_repo.update(channel_domain)
+        update_channel_data = await self._db_repo.update(channel_domain)
         return update_channel_data
         
     async def delete_channel(self, telegram_channel_id: int) -> bool:
         existing_channel = await self.get_channel(telegram_channel_id=telegram_channel_id)
         if not existing_channel:
             return False
-        return await self.__db_repo.delete(existing_channel)
+        return await self._db_repo.delete(existing_channel)
 
 
 channel_service = _ChannelService()

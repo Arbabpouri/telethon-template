@@ -9,7 +9,7 @@ from app.repositories.db.settings_repo import SettingsSqlRepo
 class _SettingsService(DbServiceBase):
     
     def __init__(self, db_repo: SettingsSqlRepo = SettingsSqlRepo()):
-        self.__db_repo = db_repo
+        self._db_repo = db_repo
         self._referral_bonus: Optional[int] = None
         self._start_bonus: Optional[int] = None
 
@@ -32,13 +32,13 @@ class _SettingsService(DbServiceBase):
         return self._start_bonus
     
     async def get_by_id(self, id: int) -> SettingsModelDomain | None:
-        return await self.__db_repo.get_by_id(id=id)
+        return await self._db_repo.get_by_id(id=id)
     
     async def get_first(self) -> SettingsModelDomain | None:
-        return await self.__db_repo.get_first()
+        return await self._db_repo.get_first()
 
     async def get_all(self) -> AsyncGenerator[SettingsModelDomain, None]:
-        return await self.__db_repo.get_all()
+        return await self._db_repo.get_all()
     
     async def add_settings(
         self, 
@@ -57,7 +57,7 @@ class _SettingsService(DbServiceBase):
             referral_bonus=referral_bonus,
             start_bonus=start_bonus,
         )
-        created = await self.__db_repo.create(obj=settings_domain)
+        created = await self._db_repo.create(obj=settings_domain)
         
         if created:
             self._referral_bonus = referral_bonus
@@ -81,7 +81,7 @@ class _SettingsService(DbServiceBase):
             start_bonus=settings_exist.start_bonus if start_bonus is None else start_bonus,
         )
 
-        updated = await self.__db_repo.update(obj=settings_domain)
+        updated = await self._db_repo.update(obj=settings_domain)
         if updated:
             self._referral_bonus = settings_domain.referral_bonus
             self._start_bonus = settings_domain.start_bonus
@@ -91,7 +91,7 @@ class _SettingsService(DbServiceBase):
         settings_exist = await self.get_by_id(id=id)
         if not settings_exist:
             return False
-        return await self.__db_repo.delete(obj=settings_exist)
+        return await self._db_repo.delete(obj=settings_exist)
     
 
 settings_service = _SettingsService()
