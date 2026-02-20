@@ -24,7 +24,7 @@ class SettingsSqlRepo(SqlRepoBase[SettingsModelDomain, SettingSqlModel], Setting
 
     async def get_first(self) -> SettingsModelDomain | None:
         
-        async with self.__get_conn() as session:
+        async with self._get_conn() as session:
             stmt = select(self.model).order_by(self.model.id.desc())
             result = await session.execute(stmt)
             setting = result.scalar_one_or_none()

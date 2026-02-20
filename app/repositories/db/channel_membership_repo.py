@@ -26,7 +26,7 @@ class ChannelMemberShipSqlRepo(SqlRepoBase[ChannelMemberShipModelDomain, Channel
         super().__init__()
     
     async def get_by_telegram_id(self, telegram_user_id: int, telegram_channel_id: int) -> ChannelMemberShipModelDomain | None:
-        async with self.__get_conn() as session:
+        async with self._get_conn() as session:
             stmt = (
                 select(self.model).
                 where(self.model.telegram_user_id == telegram_user_id).
@@ -41,7 +41,7 @@ class ChannelMemberShipSqlRepo(SqlRepoBase[ChannelMemberShipModelDomain, Channel
             return user_joined_domain
 
     async def check_memberships(self, telegram_user_id: int, telegram_channel_ids: list[int]) -> list[int]:
-        async with self.__get_conn() as session:
+        async with self._get_conn() as session:
             stmt = (
                 select(self.model.telegram_channel_id).
                 where(self.model.telegram_user_id == telegram_user_id).

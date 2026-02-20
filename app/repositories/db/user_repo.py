@@ -47,7 +47,7 @@ class UserSqlRepo(SqlRepoBase[UserModelDomain, UserSqlModel], UserRepoBase):
         super().__init__()
     
     async def get_by_telegram_user_id(self, telegram_user_id: int) -> UserModelDomain | None:
-        async with self.__get_conn() as session:
+        async with self._get_conn() as session:
             stmt = select(self.model).where(self.model.telegram_user_id == telegram_user_id)
             result = await session.execute(statement=stmt)
             user = result.one_or_none()
@@ -60,7 +60,7 @@ class UserSqlRepo(SqlRepoBase[UserModelDomain, UserSqlModel], UserRepoBase):
             return user_domain
 
     async def get_user_with_referral_code(self, referral_code: str) -> UserModelDomain | None:
-        async with self.__get_conn() as session:
+        async with self._get_conn() as session:
             stmt = select(self.model).where(self.model.referral_code == referral_code)
             result = await session.execute(statement=stmt)
             user = result.one_or_none()
@@ -73,7 +73,7 @@ class UserSqlRepo(SqlRepoBase[UserModelDomain, UserSqlModel], UserRepoBase):
             return user_domain
 
     async def get_admins(self) -> AsyncGenerator[UserModelDomain, None]:
-        async with self.__get_conn() as session:
+        async with self._get_conn() as session:
             stmt = select(self.model).where(self.model.is_admin.is_(True))
             result = await session.execute(statement=stmt)
             for admin in result.scalars():
@@ -88,7 +88,7 @@ class UserSqlRepo(SqlRepoBase[UserModelDomain, UserSqlModel], UserRepoBase):
         if not from_datetime and not to_datetime:
             yield self.get_all()
         
-        async with self.__get_conn() as session:
+        async with self._get_conn() as session:
             stmt = select(self.model)
             
             if from_datetime:
@@ -101,7 +101,7 @@ class UserSqlRepo(SqlRepoBase[UserModelDomain, UserSqlModel], UserRepoBase):
                 yield user
 
     async def update_users_balance(self, amount: int) -> AsyncGenerator[UserModelDomain, None]:
-        async with self.__get_conn() as session:
+        async with self._get_conn() as session:
             stmt = update(self.model).values(balance=self.model.balance + amount).returning(self.model)
             result = await session.execute(statement=stmt)
             
@@ -109,7 +109,7 @@ class UserSqlRepo(SqlRepoBase[UserModelDomain, UserSqlModel], UserRepoBase):
                 yield self.domain.model_validate(obj=user)
 
     async def get_all_telegram_user_ids(self) -> AsyncGenerator[int, None]:
-        async with self.__get_conn() as session:
+        async with self._get_conn() as session:
             stmt = select(self.model.telegram_user_id)
             result = await session.execute(statement=stmt)
             
