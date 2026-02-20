@@ -41,7 +41,8 @@ def create_new_locale(locale_code: str) -> int:
 def main() -> int:
     
     if len(sys.argv) >= 2:
-        locale_code = sys.argv[0]
+        locale_code = sys.argv[1]
+        print(locale_code)
         result = create_new_locale(locale_code=locale_code)
         sys.exit(result)
     
