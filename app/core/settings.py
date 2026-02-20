@@ -1,6 +1,7 @@
 from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import (
+    model_validator,
     PostgresDsn, 
     RedisDsn, 
     MongoDsn,
@@ -39,10 +40,18 @@ class Settings(BaseSettings):
     locale_dir: Path = Field(Path("app/bot/locales"), alias="I18N_PATH")
     default_lang: str = Field("fa", alias="DEFAULT_LANG")
     languages: list[str] = Field(default_factory=lambda: ["fa"], alias="LANGUAGES")
-    
+
     # bot data
     default_referral_bonus: int = Field(5, alias="DEFAULT_REFERRAL_BONUS")
     default_start_bonus: int = Field(10, alias="DEFAULT_START_BONUS")
+
+    @model_validator(mode="after")
+    def check_database_config(self):
+        if not self.sql_dsn and not self.mongo_dsn:
+            raise ValueError(
+                "You must provide at least one database DSN: POSTGRES_DSN or MONGO_DSN."
+            )
+        return self
 
 
 settings = Settings()
