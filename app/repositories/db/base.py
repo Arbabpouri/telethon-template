@@ -15,7 +15,7 @@ class RepoBase[TDomain, TModelOrDoc](abc.ABC):
         self.model: Type[TModelOrDoc | BaseModelSql]
     
     @abc.abstractmethod
-    def _get_conn(self):
+    async def _get_conn(self):
         pass
     
     @abc.abstractmethod
@@ -67,7 +67,7 @@ class SqlRepoBase[TDomain, TModelOrDoc](RepoBase[TDomain, TModelOrDoc]):
     
     @final
     def _get_conn(self) -> AsyncSession:
-        return get_session
+        return get_session()
     
     async def get_all(self) -> AsyncGenerator[TDomain, None]:
         async with self._get_conn() as session:
