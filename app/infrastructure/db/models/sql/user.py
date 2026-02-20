@@ -16,9 +16,9 @@ class UserSqlModel(BaseModelSql):
     is_banned: Mapped[bool] = mapped_column(default=False, nullable=False)
     channels_joind: Mapped[List["ChannelMemberShipSqlModel"]] = relationship(back_populates="telegram_user")
     language: Mapped[str] = mapped_column(String(length=10), nullable=False, default=settings.default_lang)
-    referral_code: Mapped[str] = mapped_column(String(10), unique=True, default=lambda: shortuuid.uuid(pad_length=10))
+    referral_code: Mapped[str] = mapped_column(String(length=30), unique=True, default=lambda: shortuuid.uuid(pad_length=10))
     referral_reward_given: Mapped[bool] = mapped_column(Boolean, nullable=True, default=None)
-    referred_by_telegram_user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.telegram_user_id"))
+    referred_by_telegram_user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.telegram_user_id"), nullable=True, default=None)
     referred_by: Mapped["UserSqlModel"] = relationship(
         "UserSqlModel", 
         back_populates="referrals", 
