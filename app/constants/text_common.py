@@ -12,3 +12,11 @@ class Messages:
     INCREASED = _("increased")
     DECREASED = _("decreased")
     GIVE_ME_YOUR_MESSAGE = _("✉ Please send me the message you want to broadcast. You can also include media if you wish.")
+    START_TEXT = _(
+        "<b>👋 Welcome!</b>\n\n"
+        "Glad to see you here! This is your <i>Main Dashboard</i> 🚀.\n"
+        "From here, you can explore all the features, manage your settings, "
+        "and start your journey with us. ✨\n\n"
+        "Use the buttons below to navigate and get started!"
+    )
+    
