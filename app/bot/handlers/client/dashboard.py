@@ -24,13 +24,7 @@ async def user_dashboard(event: Message):
             USER_PANELS: Dict[str, Dict[str, str | Type[KeyboardTextBase | KeyboardCallbackBase] | None]] = {
                 Commands.CMD_START: {
                     "class": None,
-                    "text": _(
-                        "<b>👋 Welcome!</b>\n\n"
-                        "Glad to see you here! This is your <i>Main Dashboard</i> 🚀.\n"
-                        "From here, you can explore all the features, manage your settings, "
-                        "and start your journey with us. ✨\n\n"
-                        "Use the buttons below to navigate and get started!"
-                    ),
+                    "text": _(Messages.START_TEXT),
                 }
             }
             
@@ -52,4 +46,3 @@ async def user_dashboard(event: Message):
                 buttons=buttons,
             )
             raise events.StopPropagation  
-        
