@@ -17,7 +17,7 @@ class _ChannelMemberShipService(DbServiceBase):
         return membership 
 
     async def add_membership(self, telegram_user_id: int, telegram_channel_id: int) -> ChannelMemberShipModelDomain | None:
-        existing  = await self.get_joins(
+        existing  = await self.get_membership(
             telegram_user_id=telegram_user_id, 
             telegram_channel_id=telegram_channel_id,
         )
@@ -33,7 +33,7 @@ class _ChannelMemberShipService(DbServiceBase):
         return created 
     
     async def remove_membership(self, telegram_user_id: int, telegram_channel_id: int) -> bool:
-        existing = await self.get_joins(
+        existing = await self.get_membership(
             telegram_user_id=telegram_user_id, 
             telegram_channel_id=telegram_channel_id,
         )
