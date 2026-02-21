@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional, AsyncGenerator
 from app.services.base import DbServiceBase
 from app.repositories.db.user_repo import UserSqlRepo
@@ -26,6 +26,20 @@ class _UserService(DbServiceBase):
     
     async def get_user_with_referral_code(self, referral_code: str) -> UserModelDomain | None:
         return await self._db_repo.get_user_with_referral_code(referral_code=referral_code)
+    
+    async def get_user_num(self, is_admin: Optional[bool] = None, is_banned: Optional[bool] = None) -> int:
+        fields = {}
+        if is_admin is not None:
+            fields["is_admin"] = is_admin
+        if is_banned is not None:
+            fields["is_banned"] = is_banned
+        return await self._db_repo.get_records_count(**fields)
+    
+    async def get_user_count_by_datetime(self, from_datetime: Optional[datetime] = None, to_datetime: Optional[datetime] = None) -> int:
+        
+        if from_datetime and not to_datetime:
+            to_datetime = datetime.now(timezone.utc)
+        return await self._db_repo.get_user_count_by_datetime(from_datetime=from_datetime, to_datetime=to_datetime)
     
     async def update_users_balance(self, amount: int) -> AsyncGenerator[UserModelDomain, None]:
         return self._db_repo.update_users_balance(amount=int(amount))
