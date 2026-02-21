@@ -12,9 +12,9 @@ logger = get_logger(__file__)
 
 async def join_left_check(event: events.ChatAction.Event):
     try:
-        
         user_id = event.user_id
-        chat_id = event.chat_id
+        chat_id = str(event.chat_id)
+        chat_id = int(chat_id.replace('-100', "", 1)) if chat_id.startswith('-100') else int(chat_id)
         
         channel_exist = await channel_service.get_channel(telegram_channel_id=chat_id)
         if not channel_exist:
@@ -24,11 +24,10 @@ async def join_left_check(event: events.ChatAction.Event):
             telegram_user_id=user_id, 
             telegram_channel_id=chat_id,
         )
-        
         if (event.user_joined or event.user_added) and not check_membership:
-            await channel_membership_service.add_member(telegram_user_id=user_id, telegram_channel_id=chat_id)
+            await channel_membership_service.add_membership(telegram_user_id=user_id, telegram_channel_id=chat_id)
         elif (event.user_left or event.user_kicked) and check_membership:
-            await channel_membership_service.remove_member(telegram_user_id=user_id, telegram_channel_id=chat_id)
+            await channel_membership_service.remove_membership(telegram_user_id=user_id, telegram_channel_id=chat_id)
             try:
                 channels = await channel_service.get_all_channels()
                 channels = [channel async for channel in channels]
