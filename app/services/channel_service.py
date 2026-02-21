@@ -15,6 +15,9 @@ class _ChannelService(DbServiceBase):
     async def get_channel(self, telegram_channel_id: int) -> ChannelModelDomain | None:
         return await self._db_repo.get_by_telegram_channel_id(telegram_channel_id=telegram_channel_id)
     
+    async def get_channels_num(self) -> int:
+        return await self._db_repo.get_records_count()
+    
     async def add_channel(
         self, 
         telegram_channel_id: int,
