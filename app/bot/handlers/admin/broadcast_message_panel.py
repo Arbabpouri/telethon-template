@@ -126,7 +126,7 @@ async def get_message_for_broadcast_message(event: Message) -> None:
             is_to_all = user_cache.state in (States.SEND_TO_ALL_GET_MESSAGE, States.FORWARD_TO_ALL_GET_MESSAGE)
             drop_author = user_cache.state in (States.SEND_MESSAGE_GET_MESSAGE, States.SEND_TO_ALL_GET_MESSAGE,)
             queue = await get_queue()
-            
+                        
             if is_to_all:
                 targets = await user_service.get_all_telegram_user_ids()
                 async for target in targets:
