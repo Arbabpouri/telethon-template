@@ -48,8 +48,8 @@ async def default_db_data() -> None:
     # Default bonus settings
     
     if (
-        settings.default_referral_bonus is not None
-        or settings.default_start_bonus is not None
+        (settings.default_referral_bonus is not None) or
+        (settings.default_start_bonus is not None)
     ):
         try:
             db_settings = await settings_service.get_first()
@@ -60,29 +60,6 @@ async def default_db_data() -> None:
                     start_bonus=settings.default_start_bonus or 0,
                 )
                 logger.info("✅ Default bonus settings created")
-            else:
-                updated = False
-
-                if (
-                    settings.default_referral_bonus is not None
-                    and db_settings.referral_bonus
-                    != settings.default_referral_bonus
-                ):
-                    db_settings.referral_bonus = settings.default_referral_bonus
-                    updated = True
-
-                if (
-                    settings.default_start_bonus is not None and
-                    db_settings.start_bonus != settings.default_start_bonus
-                ):
-                    db_settings.start_bonus = settings.default_start_bonus
-                    updated = True
-
-                if updated:
-                    await settings_service.update_settings(db_settings)
-                    logger.info("🔄 Bonus settings updated")
-                else:
-                    logger.debug("✔ Bonus settings already up to date")
 
         except Exception as e:
             logger.exception(f"❌ Failed processing default settings | error={e}")
