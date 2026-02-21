@@ -2,6 +2,7 @@ import abc
 from typing import AsyncGenerator, Type, final
 from sqlalchemy import select, update, delete
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.sql import func
 from app.infrastructure.db.sql import get_session
 from app.infrastructure.db.sql import BaseModelSql
 from app.schemas.base import DomainBase
@@ -69,10 +70,11 @@ class SqlRepoBase[TDomain, TModelOrDoc](RepoBase[TDomain, TModelOrDoc]):
     def _get_conn(self) -> AsyncSession:
         return get_session()
     
-    async def records_count(self) -> int:
+    async def get_records_count(self, **fields) -> int:
         async with self._get_conn() as session:
-            stmt = select(self.model)
+            stmt = select(func.count(self.model)).filter_by(**fields)
             result = await session.execute(statement=stmt)
+            return result.scalar_one()
     
     async def get_all(self) -> AsyncGenerator[TDomain, None]:
         async with self._get_conn() as session:
