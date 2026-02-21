@@ -5,6 +5,7 @@ from app.constants.text_common import Messages, ButtonsTexts
 from app.infrastructure.telegram.bot_client import bot
 from app.core.i18n import async_translate, _
 from app.services.user_service import user_service
+from app.services.channel_service import channel_service
 from app.bot.keyboards.commands import Commands
 from app.bot.keyboards import admin_panel as admin_panel_keyboards
 from app.bot.keyboards.base import KeyboardCallbackBase, KeyboardTextBase
@@ -39,7 +40,7 @@ async def admin_back_handlers(event: Message):
                     ),
                 },
                 _(admin_panel_keyboards.BackToChannelManagementKeyboard.Texts.BACK_TO_CHANNEL_MANAGEMENT): {
-                    "class": admin_panel_keyboards.ChannelManagementKeyboard,
+                    "class": admin_panel_keyboards.AdminPanelKeyboard,
                     "text": _(
                         "<b>📺 Back to Channel Management</b>\n\n"
                         "You are now back in the Channel Management panel. Manage your channels and posts here."
@@ -66,7 +67,6 @@ async def admin_back_handlers(event: Message):
                 
                 panel_class: Optional[Type[KeyboardTextBase | KeyboardCallbackBase]] = panel_info.get("class")
                 message: Optional[str] = panel_info.get("text", message)
-                
                 buttons = panel_class.buttons() if panel_class else buttons
                 
         except Exception as e:
