@@ -162,7 +162,8 @@ async def user_mgmt_get_user_id(event: Message) -> None:
             elif state == States.INCREASE_USER_BALANCE_GET_USER.value:
                 await user_service.set_user_cache(
                     telegram_user_id=event.sender_id, 
-                    state=States.INCREASE_USER_BALANCE_GET_AMOUNT.value
+                    state=States.INCREASE_USER_BALANCE_GET_AMOUNT.value,
+                    target=user_id,
                 )
                 message = _("💰 Please enter the amount to increase balance for user ID <b>%(user_id)d</b>.") % {"user_id": user_id}
                 buttons = BackToUserManagementKeyboard.buttons()
@@ -171,7 +172,8 @@ async def user_mgmt_get_user_id(event: Message) -> None:
             elif state == States.DECREASE_USER_BALANCE_GET_USER.value:
                 await user_service.set_user_cache(
                     telegram_user_id=event.sender_id, 
-                    state=States.DECREASE_USER_BALANCE_GET_AMOUNT.value
+                    state=States.DECREASE_USER_BALANCE_GET_AMOUNT.value,
+                    target=user_id
                 )
                 message = _("💸 Please enter the amount to decrease balance for user ID <b>%(user_id)d</b>.") % {"user_id": user_id}
                 buttons = BackToUserManagementKeyboard.buttons()
@@ -281,12 +283,12 @@ async def balance_update(event: Message) -> None:
 
                 return
 
-            elif user_cache.state in (States.INCREASE_USER_BALANCE_GET_AMOUNT.value, States.DECREASE_USER_BALANCE_GET_AMOUNT.value,):
+            elif user_cache.state in (States.GIVE_BALANCE_TO_ALL.value, States.TAKE_BALANCE_FROM_ALL.value,):
                 
                 is_increase = user_cache.state == States.GIVE_BALANCE_TO_ALL.value
-                new_balance = amount if is_increase else - amount
+                new_balance = amount if is_increase else -amount
                 
-                update_balance = await user_service.update_users_balance(amount=amount)
+                update_balance = await user_service.update_users_balance(amount=new_balance)
                 if not update_balance:
                     message = _("❌ Failed to update balance for all users. Please try again.")
                     buttons = BackToUserManagementKeyboard.buttons()
