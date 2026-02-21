@@ -13,8 +13,7 @@ class _ChannelService(DbServiceBase):
         return self._db_repo.get_all()
     
     async def get_channel(self, telegram_channel_id: int) -> ChannelModelDomain | None:
-        channel = await self._db_repo.get_by_telegram_channel_id(telegram_channel_id=telegram_channel_id)
-        return channel
+        return await self._db_repo.get_by_telegram_channel_id(telegram_channel_id=telegram_channel_id)
     
     async def add_channel(
         self, 
@@ -23,14 +22,14 @@ class _ChannelService(DbServiceBase):
         channel_url: str,
     ) -> ChannelModelDomain | None:
 
-        channel = await self.get_user(telegram_channel_id=telegram_channel_id)
+        channel = await self.get_channel(telegram_channel_id=telegram_channel_id)
         if not channel:
             channel_domain = ChannelModelDomain(
-                telegram_user_id=telegram_channel_id,
+                telegram_channel_id=telegram_channel_id,
                 channel_name=channel_name,
                 channel_url=channel_url,
             )
-            channel = self._db_repo.create(obj=channel_domain)
+            channel = await self._db_repo.create(obj=channel_domain)
         
         return channel
         
