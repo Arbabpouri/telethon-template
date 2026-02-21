@@ -22,7 +22,10 @@ def register_all_handlers() -> None:
 
     bot.add_event_handler(
         callback=user_check.ensure_user_in_db, 
-        event=events.NewMessage(func=lambda e: set_filter(event=e)),
+        event=events.NewMessage(
+            incoming=True,
+            func=lambda e: set_filter(event=e)
+        ),
     )
 
     bot.add_event_handler(
@@ -211,7 +214,8 @@ def register_all_handlers() -> None:
     
     bot.add_event_handler(
         callback=broadcast_message_panel.get_message_for_broadcast_message,
-        event=events.CallbackQuery(
+        event=events.NewMessage(
+            incoming=True,
             func=lambda e: set_filter(
                 e,
                 is_admin=True,
