@@ -75,7 +75,7 @@ async def get_settings_management(event: Message) -> None:
             
             value: str = str(event.message.message)
             
-            if value.isdigit():
+            if not value.isdigit():
                 message = _("❌ Please send a valid number.")
                 return
                 
