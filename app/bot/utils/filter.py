@@ -81,7 +81,7 @@ def set_filter(
                 local_actions = [local_actions]
 
             for parser in local_data_parsers:
-                parsed: Tuple[str, Optional[BaseModel]] | None = parser()
+                parsed: Tuple[str, Optional[BaseModel]] | None = parser(event.data)
                 if not parsed:
                     continue
                 action, payloads = parsed
