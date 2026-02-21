@@ -2,6 +2,7 @@ import abc
 from datetime import datetime
 from typing import AsyncGenerator, Optional
 from sqlalchemy import select, update
+from sqlalchemy.sql import func
 from app.repositories.db.base import SqlRepoBase, MongoRepoBase
 from app.infrastructure.db.models.sql.user import UserSqlModel
 from app.schemas.user import UserModelDomain
@@ -36,6 +37,10 @@ class UserRepoBase(abc.ABC):
         from_datetime: Optional[datetime] = None, 
         to_datetime: Optional[datetime] = None,
     ) -> AsyncGenerator[UserModelDomain, None]:
+        pass
+
+    @abc.abstractmethod
+    async def get_user_count_by_datetime(self, from_datetime: datetime) -> int:
         pass
 
 
@@ -99,6 +104,20 @@ class UserSqlRepo(SqlRepoBase[UserModelDomain, UserSqlModel], UserRepoBase):
             result = await session.execute(statement=stmt)
             for user in result.scalars():
                 yield user
+
+    async def get_user_count_by_datetime(self, from_datetime: Optional[datetime] = None, to_datetime: Optional[datetime] = None) -> int:
+
+        async with self._get_conn() as session:
+            stmt = select(func.count(self.model.id))
+
+            if from_datetime:
+                stmt = stmt.where(self.model.created_datetime >= from_datetime)
+
+            if to_datetime:
+                stmt = stmt.where(self.model.created_datetime <= to_datetime)
+
+            result = await session.execute(stmt)
+            return result.scalar_one()
 
     async def update_users_balance(self, amount: int) -> AsyncGenerator[UserModelDomain, None]:
         async with self._get_conn() as session:
