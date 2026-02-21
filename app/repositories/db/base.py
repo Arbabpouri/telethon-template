@@ -69,6 +69,11 @@ class SqlRepoBase[TDomain, TModelOrDoc](RepoBase[TDomain, TModelOrDoc]):
     def _get_conn(self) -> AsyncSession:
         return get_session()
     
+    async def records_count(self) -> int:
+        async with self._get_conn() as session:
+            stmt = select(self.model)
+            result = await session.execute(statement=stmt)
+    
     async def get_all(self) -> AsyncGenerator[TDomain, None]:
         async with self._get_conn() as session:
             stmt = select(self.model)
