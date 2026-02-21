@@ -13,6 +13,7 @@ from app.core.i18n import async_translate, _
 from app.bot.keyboards.user_panel import ChannelMembership
 from app.bot.keyboards.commands import Commands
 from app.schemas.user import UserModelDomain
+from app.constants.text_common import Messages
 
 
 async def ensure_user_in_db(event: Message | events.CallbackQuery.Event) -> None:
@@ -37,15 +38,9 @@ async def ensure_user_in_db(event: Message | events.CallbackQuery.Event) -> None
         )
         check_memberships_from_telegram = True
     
-    if isinstance(event, events.CallbackQuery):
-        parse = ChannelMembership.parse_data(event.data)
-        if parse and parse[0] == ChannelMembership.Actions.CHECK:
-            await event.delete()
-    
     channels = await channel_service.get_all_channels()
     channels = [channel async for channel in channels]
     channel_ids = [channel.telegram_channel_id for channel in channels]
-    
     channel_to_subscribe = []
 
     if check_memberships_from_telegram:
@@ -111,3 +106,14 @@ async def ensure_user_in_db(event: Message | events.CallbackQuery.Event) -> None
                 )
         except:
             pass
+    
+    if isinstance(event, events.CallbackQuery.Event):
+        parse = ChannelMembership.parse_data(event.data)
+        if parse and parse[0] == ChannelMembership.Actions.CHECK:
+            await event.delete()
+        if not channel_to_subscribe:
+            async with async_translate(language=user_exist.language):
+                await bot.send_message(
+                    entity=event.sender_id,
+                    message=_(Messages.START_TEXT)
+                )
