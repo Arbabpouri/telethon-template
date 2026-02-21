@@ -23,19 +23,29 @@ async def admin_management(event: Message) -> None:
             message = "Default Text"
             buttons = None
 
-            admin_list = await user_service.get_admins()            
-                
-            admin_ids_str = _("").join(
-                f"{i}. <code>{admin.telegram_user_id}</code><br>"
-                async for i, admin in enumerate(admin_list, 1)
-            )
+            admin_list = await user_service.get_admins()       
+            
+            lines: list[str] = []
+            i = 1
+            
+            async for admin in admin_list:
+                if admin.telegram_user_id == event.sender_id and text == _(AdminManagementKeyboard.Texts.REMOVE):
+                    continue
+                lines.append(f"{i}. <code>{admin.telegram_user_id}</code>\n")
+                i += 1
+            
+            if not lines:
+                message = _("👤 There are currently no administrators available to display or manage.")
+                buttons = AdminManagementKeyboard.buttons()
+                return
+            
+            admin_ids_str = _("").join(lines)
                 
             if text == _(AdminManagementKeyboard.Texts.VIEW):
                 message = _(
                     "📋 <b>Admin Users</b>\n\n"
                     "Here is the list of admins:\n\n"
                     "%(admin_ids)s\n"
-                    "--------------------------"
                 ) % {"admin_ids": admin_ids_str}
                 buttons = AdminManagementKeyboard.buttons()
                 return
@@ -48,7 +58,7 @@ async def admin_management(event: Message) -> None:
                 buttons = BackToAdminManagementKeyboard.buttons()
                 await user_service.set_user_cache(
                     telegram_user_id=event.sender_id, 
-                    step=States.ADD_ADMIN.value
+                    state=States.ADD_ADMIN.value
                 )
                 return
 
@@ -57,12 +67,11 @@ async def admin_management(event: Message) -> None:
                     "❌ <b>Remove Admins</b>\n\n"
                     "Please select from the following IDs:\n\n"
                     "%(admin_ids)s\n"
-                    "--------------------------"
                 ) % {"admin_ids": admin_ids_str}
                 buttons = BackToAdminManagementKeyboard.buttons()
                 await user_service.set_user_cache(
                     telegram_user_id=event.sender_id, 
-                    step=States.REMOVE_ADMIN.value
+                    state=States.REMOVE_ADMIN.value
                 )
                 return
             
@@ -99,19 +108,31 @@ async def add_del_admin(event: Message) -> None:
             else:
                 user_id = int(user_id_str)
                 existing_user = await user_service.get_user(telegram_user_id=user_id)
+                
+                if not existing_user:
+                    message = _(Messages.USER_NOT_EXISTING_WITH_THIS_USER_ID) % {"user_id": user_id}
+                    buttons = BackToAdminManagementKeyboard.buttons()
+                    return
+                
                 user_cache = await user_service.get_user_cache(telegram_user_id=event.sender_id)
 
                 if not user_cache:
                     await user_service.delete_user_cache(telegram_user_id=event.sender_id)
                     message = _("❌ You do not have permission to manage admins.")
-                    buttons = BackToAdminManagementKeyboard.buttons()
+                    buttons = AdminManagementKeyboard.buttons()
                     return
                 
                 match user_cache.state:
                     
                     case States.ADD_ADMIN:
-                        if existing_user:
-                            message = _("⚠️ User with ID <b>%(user_id)d</b> already exists.") % {'user_id': user_id}
+                        
+                        if user_id == event.sender_id:
+                            message = _("⚠ You cannot add yourself to management.")
+                            buttons = BackToAdminManagementKeyboard.buttons()
+                            return
+                        
+                        if existing_user.is_admin:
+                            message = _("⚠️ User with ID <b>%(user_id)d</b> is already an administrator.") % {'user_id': user_id}
                             buttons = BackToAdminManagementKeyboard.buttons()
                             return
 
@@ -130,15 +151,22 @@ async def add_del_admin(event: Message) -> None:
                         return
                 
                     case States.REMOVE_ADMIN:
-                        if not existing_user:
-                            message = _(Messages.USER_NOT_EXISTING_WITH_THIS_USER_ID) % {'user_id': user_id}
+                        
+                        if user_id == event.sender_id:
+                            message = _("⚠ You cannot remove yourself from management.")
                             buttons = BackToAdminManagementKeyboard.buttons()
                             return
+
                         if isinstance(settings.owner_user_id, int):
                             if settings.owner_user_id == user_id:
                                 message = _("❌ You can't remove owner")
                                 buttons = BackToAdminManagementKeyboard.buttons()
                                 return
+                        
+                        if not existing_user.is_admin:
+                            message = _("❌ This user is not an admin.")
+                            buttons = BackToAdminManagementKeyboard.buttons()
+                            return
                         
                         deleted = await user_service.update_user(
                             telegram_user_id=user_id,
@@ -162,7 +190,7 @@ async def add_del_admin(event: Message) -> None:
         except Exception as e:
             await user_service.delete_user_cache(telegram_user_id=event.sender_id)
             logger.error("Error in add or delete admin.", exc_info=e)
-            buttons = BackToAdminManagementKeyboard.buttons()
+            buttons = AdminManagementKeyboard.buttons()
             message = _(Messages.ERROR_IN_PROCESSING)
         finally:
             
