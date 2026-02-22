@@ -1,11 +1,13 @@
 import os
-from arq import cron
+from arq import cron, run_worker
 from telethon import TelegramClient
 from app.infrastructure.logging.logger import get_logger
+from app.infrastructure.telegram.bot_client import get_client
 from app.core.settings import settings
 from app.workers.queue import REDIS_SETTINGS
 from app.workers.tasks.send_message_to_user import send_message_to_user, forward_message_to_user
 from app.workers.tasks.membership_check import membership_checker
+
 
 logger = get_logger(__name__)
 
@@ -16,11 +18,7 @@ SESSION_NAME = os.getenv('WORKER_SESSION_NAME', 'worker')
 async def startup(ctx) -> None:
     logger.info("Worker is starting up...")
 
-    bot = TelegramClient(
-        SESSION_NAME,
-        api_id=settings.api_id,
-        api_hash=settings.api_hash.get_secret_value(),
-    )
+    bot = get_client(session=SESSION_NAME)
 
     await bot.connect()
 
@@ -56,3 +54,11 @@ class WorkerSettings:
     job_timeout = 500
     on_startup = startup
     on_shutdown = shutdown
+
+
+def main() -> None:
+    run_worker(settings_cls=WorkerSettings)
+
+
+if __name__ == "__main__":
+    main()
