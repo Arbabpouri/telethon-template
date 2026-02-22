@@ -1,8 +1,8 @@
 """script_auto_revision
 
-Revision ID: 7b3e684c400a
+Revision ID: e614cee21dea
 Revises: 
-Create Date: 2026-02-20 14:31:36.005576
+Create Date: 2026-02-22 15:30:54.477813
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = '7b3e684c400a'
+revision: str = 'e614cee21dea'
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -42,9 +42,9 @@ def upgrade() -> None:
     sa.Column('is_admin', sa.Boolean(), nullable=False),
     sa.Column('is_banned', sa.Boolean(), nullable=False),
     sa.Column('language', sa.String(length=10), nullable=False),
-    sa.Column('referral_code', sa.String(length=10), nullable=False),
+    sa.Column('referral_code', sa.String(length=30), nullable=False),
     sa.Column('referral_reward_given', sa.Boolean(), nullable=True),
-    sa.Column('referred_by_telegram_user_id', sa.BigInteger(), nullable=False),
+    sa.Column('referred_by_telegram_user_id', sa.BigInteger(), nullable=True),
     sa.Column('last_datetime_membership_check', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.Column('created_datetime', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.Column('id', sa.BigInteger(), autoincrement=True, nullable=False),
