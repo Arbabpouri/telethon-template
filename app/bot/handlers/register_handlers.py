@@ -6,11 +6,15 @@ from app.bot.handlers.others import back as back_handlers
 from app.bot.handlers.admin import dashboard as admin_dashboard
 from app.bot.keyboards import admin_panel as admin_panel_keyboards
 from app.bot.handlers.client import dashboard as user_dashboard
-from app.bot.handlers.admin import admin_management
-from app.bot.handlers.admin import user_management
-from app.bot.handlers.admin import broadcast_message_panel
-from app.bot.handlers.admin import channel_management
-from app.bot.handlers.admin import settings_management
+from app.bot.handlers.admin import (
+    admin_management,
+    user_management,
+    broadcast_message_panel,
+    channel_management,
+    settings_management,
+    bot_stats
+)
+
 from app.bot.handlers.channels import join_left_checker
 from app.bot.keyboards.commands import Commands
 from app.core.states import States
@@ -74,6 +78,20 @@ def register_all_handlers() -> None:
     # endregion
 
     # region admin handlers
+    
+    bot.add_event_handler(
+        callback=bot_stats.bot_stats, 
+        event=events.NewMessage(
+            incoming=True, 
+            func=lambda e: set_filter(
+                event=e, 
+                is_admin=True,
+                buttons_texts=[
+                    admin_panel_keyboards.AdminPanelKeyboard.Texts.BOT_STATS,
+                ]
+            )
+        )
+    )
     
     bot.add_event_handler(
         callback=admin_dashboard.admin_dashboard, 
