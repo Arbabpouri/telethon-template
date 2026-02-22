@@ -13,7 +13,7 @@ def set_filter(
     is_private: Optional[bool] = True,
     is_group: Optional[bool] = False,
     is_channel: Optional[bool] = False,
-    is_admin: Optional[bool] = False,
+    is_admin: Optional[bool] = None,
     is_banned: Optional[bool] = False,
     buttons_texts: Optional[Union[List[str], str]] = None,
     in_states: Optional[Union[List[int], int]] = None,
