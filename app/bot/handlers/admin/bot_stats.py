@@ -14,7 +14,7 @@ from app.constants.text_common import Messages
 logger = get_logger(__file__)
 
 
-async def settings_management(event: Message) -> None:
+async def bot_stats(event: Message) -> None:
     
     async with async_translate(user_id=event.sender_id):
         
@@ -66,7 +66,7 @@ async def settings_management(event: Message) -> None:
         
         except Exception as e:
             await user_service.delete_user_cache(telegram_user_id=event.sender_id)
-            logger.error(f"Error in settings_management handler.", exc_info=e)
+            logger.error(f"Error in bot stats handler.", exc_info=e)
             message = _(Messages.ERROR_IN_PROCESSING)
         finally:
             await bot.send_message(
