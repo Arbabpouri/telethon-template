@@ -29,6 +29,7 @@ where = ["."]
 
 [project.scripts]
 bot = "app.bot.entrypoint:main"
+worker = "app.workers.entrypoint:main"
 i18n_compile = "scripts.i18n.i18n_compile:main"
 i18n_extract = "scripts.i18n.i18n_extract:main"
 i18n_update = "scripts.i18n.i18n_update:main"
