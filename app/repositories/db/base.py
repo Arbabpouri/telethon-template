@@ -72,7 +72,7 @@ class SqlRepoBase[TDomain, TModelOrDoc](RepoBase[TDomain, TModelOrDoc]):
     
     async def get_records_count(self, **fields) -> int:
         async with self._get_conn() as session:
-            stmt = select(func.count(self.model)).filter_by(**fields)
+            stmt = select(func.count(self.model.id)).filter_by(**fields)
             result = await session.execute(statement=stmt)
             return result.scalar_one()
     
