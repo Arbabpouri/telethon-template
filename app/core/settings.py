@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import (
@@ -21,6 +22,7 @@ class Settings(BaseSettings):
 
     # Bot
     session_path: Path = Field(..., alias="SESSION_PATH")
+    bot_session_name: str = Field(..., alias="BOT_SESSION_NAME")
     api_id: int = Field(..., alias="API_ID", repr=False)
     api_hash: SecretStr = Field(..., alias="API_HASH")
     bot_token: SecretStr = Field(..., alias="BOT_TOKEN")
@@ -55,3 +57,5 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+
+os.makedirs(settings.session_path, exist_ok=True)
