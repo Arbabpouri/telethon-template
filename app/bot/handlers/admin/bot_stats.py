@@ -19,8 +19,8 @@ async def bot_stats(event: Message) -> None:
     async with async_translate(user_id=event.sender_id):
         
         try:
-            message = "Default Text"
-            buttons = None
+            message = None
+            buttons = AdminPanelKeyboard.buttons()
             
             await user_service.delete_user_cache(telegram_user_id=event.sender_id)
             
@@ -62,18 +62,19 @@ async def bot_stats(event: Message) -> None:
                 "banned": banned_num,
                 "channels": channels_num,
             }
-            buttons = AdminPanelKeyboard.buttons()
         
         except Exception as e:
             await user_service.delete_user_cache(telegram_user_id=event.sender_id)
             logger.error(f"Error in bot stats handler.", exc_info=e)
             message = _(Messages.ERROR_IN_PROCESSING)
         finally:
-            await bot.send_message(
-                entity=event.chat_id,
-                message=message,
-                buttons=buttons,
-            )
             
-            raise events.StopPropagation
+            if message:
+                await bot.send_message(
+                    entity=event.chat_id,
+                    message=message,
+                    buttons=buttons,
+                )
+                
+                raise events.StopPropagation
   

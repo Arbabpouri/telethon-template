@@ -18,10 +18,11 @@ async def settings_management(event: Message) -> None:
     async with async_translate(user_id=event.sender_id):
         
         try:
+            message = None
+            buttons = None
+            
             await user_service.delete_user_cache(telegram_user_id=event.sender_id)
 
-            message = _("Default message")
-            buttons = None
             text: str = str(event.message.message)
             
             CHANGE_SETTINGS_MAP = {
@@ -51,27 +52,26 @@ async def settings_management(event: Message) -> None:
             message = _(Messages.ERROR_IN_PROCESSING)
             buttons = SettingsManagementKeyboard.buttons()
         finally:
-            await bot.send_message(
-                entity=event.chat_id,
-                message=message,
-                buttons=buttons,
-            )
             
-            raise events.StopPropagation
+            if message:
+            
+                await bot.send_message(
+                    entity=event.chat_id,
+                    message=message,
+                    buttons=buttons,
+                )
+                
+                raise events.StopPropagation
             
 
 async def get_settings_management(event: Message) -> None:
     async with async_translate(user_id=event.sender_id):
         try:
             
-            user_cache = await user_service.get_user_cache(telegram_user_id=event.sender_id)
-            buttons = BackToSettingsManagementKeyboard.buttons()
+            message = None
+            BackToSettingsManagementKeyboard.buttons()
             
-            if not user_cache:
-                await user_service.delete_user_cache(telegram_user_id=event.sender_id)
-                message = _(Messages.INVALID_COMMAND)
-                buttons = SettingsManagementKeyboard.buttons()
-                return
+            user_cache = await user_service.get_user_cache(telegram_user_id=event.sender_id)
             
             value: str = str(event.message.message)
             
@@ -80,30 +80,26 @@ async def get_settings_management(event: Message) -> None:
                 return
                 
             value = int(value)
-
-            if user_cache.state in [States.CHANGE_START_BONUS.value, States.CHANGE_REFERRAL_BONUS.value]:
                 
-                if value < 0:
-                    message = _("❌ The amount cannot be negative. Please send a valid number.")
-                    return
-
-                updated = (
-                    await settings_service.update_settings(start_bonus=value)
-                    if user_cache.state == States.CHANGE_START_BONUS.value
-                    else 
-                    await settings_service.update_settings(referral_bonus=value)
-                )
-                
-                if not updated:
-                    message = _(Messages.ERROR_IN_PROCESSING)
-                    return
-
-                await user_service.delete_user_cache(telegram_user_id=event.sender_id)
-                message = _("✅ Bonus updated successfully.")
-                buttons = SettingsManagementKeyboard.buttons()
+            if value < 0:
+                message = _("❌ The amount cannot be negative. Please send a valid number.")
                 return
-    
-            message = _(Messages.INVALID_COMMAND)
+
+            updated = (
+                await settings_service.update_settings(start_bonus=value)
+                if user_cache.state == States.CHANGE_START_BONUS.value
+                else 
+                await settings_service.update_settings(referral_bonus=value)
+            )
+            
+            if not updated:
+                message = _(Messages.ERROR_IN_PROCESSING)
+                return
+
+            await user_service.delete_user_cache(telegram_user_id=event.sender_id)
+            message = _("✅ Bonus updated successfully.")
+            buttons = SettingsManagementKeyboard.buttons()
+            return
             
         except Exception as e:
             await user_service.delete_user_cache(telegram_user_id=event.sender_id)
@@ -111,10 +107,12 @@ async def get_settings_management(event: Message) -> None:
             message = _(Messages.ERROR_IN_PROCESSING)
             buttons = SettingsManagementKeyboard.buttons()
         finally:
-            await bot.send_message(
-                entity=event.chat_id,
-                message=message,
-                buttons=buttons,
-            )
             
-            raise events.StopPropagation
+            if message:
+                await bot.send_message(
+                    entity=event.chat_id,
+                    message=message,
+                    buttons=buttons,
+                )
+                
+                raise events.StopPropagation

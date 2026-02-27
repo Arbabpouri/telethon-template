@@ -17,11 +17,11 @@ async def admin_management(event: Message) -> None:
     async with async_translate(user_id=event.sender_id):
         try:
             
-            await user_service.delete_user_cache(telegram_user_id=event.sender_id)
-                
+            message = None
+            buttons = AdminManagementKeyboard.buttons()
+            
+            await user_service.delete_user_cache(telegram_user_id=event.sender_id)                
             text: str = str(event.message.message)
-            message = "Default Text"
-            buttons = None
 
             admin_list = await user_service.get_admins()       
             
@@ -36,7 +36,6 @@ async def admin_management(event: Message) -> None:
             
             if not lines:
                 message = _("👤 There are currently no administrators available to display or manage.")
-                buttons = AdminManagementKeyboard.buttons()
                 return
             
             admin_ids_str = _("").join(lines)
@@ -47,7 +46,6 @@ async def admin_management(event: Message) -> None:
                     "Here is the list of admins:\n\n"
                     "%(admin_ids)s\n"
                 ) % {"admin_ids": admin_ids_str}
-                buttons = AdminManagementKeyboard.buttons()
                 return
 
             elif text == _(AdminManagementKeyboard.Texts.ADD):
@@ -74,118 +72,92 @@ async def admin_management(event: Message) -> None:
                     state=States.REMOVE_ADMIN.value
                 )
                 return
-            
-            else:
-                message = _(Messages.INVALID_COMMAND)
-                buttons = AdminManagementKeyboard.buttons()
-                return
 
         except Exception as e:
             await user_service.delete_user_cache(telegram_user_id=event.sender_id)
             logger.error("Error in admin management.", exc_info=e)
             message = _(Messages.ERROR_IN_PROCESSING)
-            buttons = AdminManagementKeyboard.buttons()
         finally:
-            await bot.send_message(
-                entity=event.chat_id,
-                message=message,
-                buttons=buttons
-            )
-            raise events.StopPropagation
+            
+            if message:
+                await bot.send_message(
+                    entity=event.chat_id,
+                    message=message,
+                    buttons=buttons
+                )
+                raise events.StopPropagation
 
 
 async def add_del_admin(event: Message) -> None:
     async with async_translate(user_id=event.sender_id):
         try:
+            message = None
+            buttons = BackToAdminManagementKeyboard.buttons()
+
             user_id_str: str = str(event.message.message)
-            message: str = "Default Text"
-            buttons = None
 
             if not user_id_str.isdigit():
                 message = _(Messages.INVALID_USER_ID)
-                buttons = BackToAdminManagementKeyboard.buttons()
+                return
             
-            else:
-                user_id = int(user_id_str)
-                existing_user = await user_service.get_user(telegram_user_id=user_id)
+            user_id = int(user_id_str)
+            existing_user = await user_service.get_user(telegram_user_id=user_id)
+            
+            if not existing_user:
+                message = _(Messages.USER_NOT_EXISTING_WITH_THIS_USER_ID) % {"user_id": user_id}
+                return
+            
+            user_cache = await user_service.get_user_cache(telegram_user_id=event.sender_id)
                 
-                if not existing_user:
-                    message = _(Messages.USER_NOT_EXISTING_WITH_THIS_USER_ID) % {"user_id": user_id}
-                    buttons = BackToAdminManagementKeyboard.buttons()
+            if user_cache.state == States.ADD_ADMIN.value:
+                
+                if user_id == event.sender_id:
+                    message = _("⚠ You cannot add yourself to management.")
                     return
                 
-                user_cache = await user_service.get_user_cache(telegram_user_id=event.sender_id)
+                if existing_user.is_admin:
+                    message = _("⚠️ User with ID <b>%(user_id)d</b> is already an administrator.") % {'user_id': user_id}
+                    return
 
-                if not user_cache:
+                added = await user_service.update_user(
+                    telegram_user_id=user_id,
+                    is_admin=True
+                )
+                if added:
                     await user_service.delete_user_cache(telegram_user_id=event.sender_id)
-                    message = _("❌ You do not have permission to manage admins.")
+                    message = _("✅ Admin added successfully! User ID: <b>%(user_id)d</b>") % {'user_id': user_id}
                     buttons = AdminManagementKeyboard.buttons()
                     return
+
+                message = _("❌ Failed to add admin. Please try again.")
+                return
+        
+            elif user_cache.state == States.REMOVE_ADMIN.value:
                 
-                match user_cache.state:
-                    
-                    case States.ADD_ADMIN:
-                        
-                        if user_id == event.sender_id:
-                            message = _("⚠ You cannot add yourself to management.")
-                            buttons = BackToAdminManagementKeyboard.buttons()
-                            return
-                        
-                        if existing_user.is_admin:
-                            message = _("⚠️ User with ID <b>%(user_id)d</b> is already an administrator.") % {'user_id': user_id}
-                            buttons = BackToAdminManagementKeyboard.buttons()
-                            return
+                if user_id == event.sender_id:
+                    message = _("⚠ You cannot remove yourself from management.")
+                    return
 
-                        added = await user_service.update_user(
-                            telegram_user_id=user_id,
-                            is_admin=True
-                        )
-                        if added:
-                            await user_service.delete_user_cache(telegram_user_id=event.sender_id)
-                            message = _("✅ Admin added successfully! User ID: <b>%(user_id)d</b>") % {'user_id': user_id}
-                            buttons = AdminManagementKeyboard.buttons()
-                            return
-
-                        message = _("❌ Failed to add admin. Please try again.")
-                        buttons = BackToAdminManagementKeyboard.buttons()
+                if isinstance(settings.owner_user_id, int):
+                    if settings.owner_user_id == user_id:
+                        message = _("❌ You can't remove owner")
                         return
                 
-                    case States.REMOVE_ADMIN:
-                        
-                        if user_id == event.sender_id:
-                            message = _("⚠ You cannot remove yourself from management.")
-                            buttons = BackToAdminManagementKeyboard.buttons()
-                            return
-
-                        if isinstance(settings.owner_user_id, int):
-                            if settings.owner_user_id == user_id:
-                                message = _("❌ You can't remove owner")
-                                buttons = BackToAdminManagementKeyboard.buttons()
-                                return
-                        
-                        if not existing_user.is_admin:
-                            message = _("❌ This user is not an admin.")
-                            buttons = BackToAdminManagementKeyboard.buttons()
-                            return
-                        
-                        deleted = await user_service.update_user(
-                            telegram_user_id=user_id,
-                            is_admin=False
-                        )
-                        if deleted:
-                            await user_service.delete_user_cache(telegram_user_id=event.sender_id)
-                            message = _("✅ Admin removed successfully! User ID: <b>%(user_id)d</b>") % {'user_id': user_id}
-                            buttons = AdminManagementKeyboard.buttons()
-                            return
-                        message = _("❌ Failed to remove admin. Please try again.")
-                        buttons = BackToAdminManagementKeyboard.buttons()
-                        return
-
-                    case _:
-                        await user_service.delete_user_cache(telegram_user_id=event.sender_id)
-                        message = _(Messages.INVALID_COMMAND)
-                        buttons = AdminPanelKeyboard.buttons()
-                        return
+                if not existing_user.is_admin:
+                    message = _("❌ This user is not an admin.")
+                    return
+                
+                deleted = await user_service.update_user(
+                    telegram_user_id=user_id,
+                    is_admin=False
+                )
+                if deleted:
+                    await user_service.delete_user_cache(telegram_user_id=event.sender_id)
+                    message = _("✅ Admin removed successfully! User ID: <b>%(user_id)d</b>") % {'user_id': user_id}
+                    buttons = AdminManagementKeyboard.buttons()
+                    return
+                message = _("❌ Failed to remove admin. Please try again.")
+                return
 
         except Exception as e:
             await user_service.delete_user_cache(telegram_user_id=event.sender_id)
@@ -194,10 +166,12 @@ async def add_del_admin(event: Message) -> None:
             message = _(Messages.ERROR_IN_PROCESSING)
         finally:
             
-            await bot.send_message(
-                entity=event.chat_id,
-                message=message,
-                buttons=buttons,
-            )
+            if message:
             
-            raise events.StopPropagation
+                await bot.send_message(
+                    entity=event.chat_id,
+                    message=message,
+                    buttons=buttons,
+                )
+            
+                raise events.StopPropagation

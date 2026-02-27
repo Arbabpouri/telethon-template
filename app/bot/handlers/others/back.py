@@ -18,10 +18,10 @@ logger = get_logger(__file__)
 async def admin_back_handlers(event: Message):
     async with async_translate(user_id=event.sender_id):
         try:
-            await user_service.delete_user_cache(telegram_user_id=event.sender_id)
-        
-            message = _("Hi, Welcome to this panel")
+            message = None
             buttons = None
+            
+            await user_service.delete_user_cache(telegram_user_id=event.sender_id)
             
             # Define a mapping of commands to their corresponding panel classes and texts, use _() for translation
             BACKS: Dict[str, Dict[str, str | Type[KeyboardTextBase | KeyboardCallbackBase] | None]] = {
@@ -75,21 +75,23 @@ async def admin_back_handlers(event: Message):
             buttons = None
             logger.error("Error in back handlers.", exc_info=e)
         finally:
-            await bot.send_message(
-                entity=event.chat_id,
-                message=message,
-                buttons=buttons,
-            )
-            raise events.StopPropagation  
+            
+            if message:
+                await bot.send_message(
+                    entity=event.chat_id,
+                    message=message,
+                    buttons=buttons,
+                )
+                raise events.StopPropagation  
         
 
 async def user_back_handlers(event: Message):
     async with async_translate(user_id=event.sender_id):
         try:
-            await user_service.delete_user_cache(telegram_user_id=event.sender_id)
-        
-            message = _("Hi, Welcome to this panel")
+            message = None
             buttons = None
+            
+            await user_service.delete_user_cache(telegram_user_id=event.sender_id)
             
             # Define a mapping of commands to their corresponding panel classes and texts, use _() for translation
             BACKS: Dict[str, Dict[str, str | Type[KeyboardTextBase | KeyboardCallbackBase] | None]] = {
@@ -116,11 +118,13 @@ async def user_back_handlers(event: Message):
             buttons = None
             logger.error("Error in back handlers.", exc_info=e)
         finally:
-            await bot.send_message(
-                entity=event.chat_id,
-                message=message,
-                buttons=buttons,
-            )
-            raise events.StopPropagation  
+            
+            if message:
+                await bot.send_message(
+                    entity=event.chat_id,
+                    message=message,
+                    buttons=buttons,
+                )
+                raise events.StopPropagation  
         
 
