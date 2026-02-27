@@ -1,6 +1,6 @@
 import abc
 from pydantic import BaseModel, ValidationError
-from typing import Optional, List, Tuple, final
+from typing import Optional, List, Tuple, Dict, Any, final
 from telethon import Button
 from telethon.types import KeyboardButtonCallback, KeyboardButtonUrl
 
@@ -87,7 +87,10 @@ class KeyboardCallbackBase(_KeyboardBase, abc.ABC):
 
         for item in parts[2:]:
             k, v = item.split(_CALLBACK_KV_SEP)
-            payload[k] = v
+            if v.isdigit():
+                v = int(v)
+            elif v.lower() == 'none':
+                v = None
         
         try:
             payload = cls.Kwargs.model_validate(payload) if payload else None
