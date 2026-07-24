@@ -18,7 +18,10 @@ logger = get_logger(__file__)
 async def admin_dashboard(event: Message) -> None:
     await user_service.delete_user_cache(telegram_user_id=event.sender_id)
     async with async_translate(user_id=event.sender_id):
-        try:            
+        try:
+            
+            message = None
+            buttons = None
             
             # Define the mapping of commands to panels and their corresponding classes and texts, user _ function for translation
             ADMIN_PANELS: Dict[str, Dict[str, str | Type[KeyboardTextBase | KeyboardCallbackBase] | None]] = {
@@ -67,8 +70,6 @@ async def admin_dashboard(event: Message) -> None:
                 },
             }
 
-            message = "Default Text"
-            buttons = None
             command = event.message.message
             panel_info = ADMIN_PANELS.get(command)
             
@@ -93,9 +94,12 @@ async def admin_dashboard(event: Message) -> None:
             message = _(Messages.ERROR_IN_PROCESSING)
             buttons = admin_panel_keyboards.AdminPanelKeyboard.buttons()
         finally:
-            await bot.send_message(
-                entity=event.chat_id,
-                message=message,
-                buttons=buttons
-            )
-            raise events.StopPropagation  
+            
+            if message:
+            
+                await bot.send_message(
+                    entity=event.chat_id,
+                    message=message,
+                    buttons=buttons
+                )
+                raise events.StopPropagation  

@@ -18,11 +18,12 @@ logger = get_logger(__file__)
 async def add_channel(event: events.CallbackQuery.Event) -> None:
     async with async_translate(user_id=event.sender_id):
         try:
-            await user_service.delete_user_cache(telegram_user_id=event.sender_id)
             
-            await event.delete()
             message = _("⚠ Please first make the bot a channel admin, then forward a message from the channel to the bot.")
             buttons = BackToChannelManagementKeyboard.buttons()
+            
+            await user_service.delete_user_cache(telegram_user_id=event.sender_id)
+            await event.delete()
             
             await user_service.set_user_cache(
                 telegram_user_id=event.sender_id,
@@ -35,20 +36,22 @@ async def add_channel(event: events.CallbackQuery.Event) -> None:
             message = _(Messages.ERROR_IN_PROCESSING)
             buttons = ChannelManagementKeyboard.buttons()
         finally:
-            await bot.send_message(
-                entity=event.chat_id,
-                message=message,
-                buttons=buttons
-            )
-            raise events.StopPropagation
+            
+            if message:
+                await bot.send_message(
+                    entity=event.chat_id,
+                    message=message,
+                    buttons=buttons
+                )
+                raise events.StopPropagation
 
 
 async def add_channel_get_channel(event: Message) -> None:
     async with async_translate(user_id=event.sender_id):
         try:
             
-            message = "Default Text"
-            buttons = None
+            message = None
+            buttons = BackToChannelManagementKeyboard.buttons()
             
             if (
                 event.forward and 
@@ -63,7 +66,6 @@ async def add_channel_get_channel(event: Message) -> None:
                 
                 if channel_exist:
                     message = _("⛔ This channel already exis.")
-                    buttons = BackToChannelManagementKeyboard.buttons()
                     return
                 
                 channel_url: types.messages.ExportedChatInvite = await bot(functions.messages.ExportChatInviteRequest(peer=chat))
@@ -84,7 +86,6 @@ async def add_channel_get_channel(event: Message) -> None:
                     return
                 
                 message = _("⚠️ Failed to add channel. Please make sure the bot is an admin in the channel and try again.")
-                buttons = BackToChannelManagementKeyboard.buttons()
                 return
 
         except Exception as e:
@@ -93,23 +94,26 @@ async def add_channel_get_channel(event: Message) -> None:
             message = _(Messages.ERROR_IN_PROCESSING)
             buttons = AdminPanelKeyboard.buttons()
         finally:
-            await bot.send_message(
-                entity=event.chat_id,
-                message=message,
-                buttons=buttons
-            )
-            raise events.StopPropagation
+            
+            if message:
+                await bot.send_message(
+                    entity=event.chat_id,
+                    message=message,
+                    buttons=buttons
+                )
+                raise events.StopPropagation
 
 
 async def delete_channel(event: events.CallbackQuery.Event) -> None:
     async with async_translate(user_id=event.sender_id):
         try:
-            await user_service.delete_user_cache(telegram_user_id=event.sender_id)
-            message = "Default Message"
+            message = None
             buttons = None
+            await user_service.delete_user_cache(telegram_user_id=event.sender_id)
             
             action, datas = ChannelManagementKeyboard.parse_data(event.data)
             datas: Optional[ChannelManagementKeyboard.Kwargs]
+
             if not datas or not datas.cid:
                 message = _(Messages.INVALID_COMMAND)
                 channels = list(await channel_service.get_all_channels())
@@ -121,7 +125,6 @@ async def delete_channel(event: events.CallbackQuery.Event) -> None:
             channels = await channel_service.get_all_channels()
             channels = [channel async for channel in channels]
             buttons = ChannelManagementKeyboard.buttons(channels=channels)
-            
             
             message = (
                 _("✅ Channel <code>%(channel_id)d</code> Deleted Successfully.") % {"channel_id": datas.cid}
@@ -136,9 +139,11 @@ async def delete_channel(event: events.CallbackQuery.Event) -> None:
             message = _(Messages.ERROR_IN_PROCESSING)
             buttons = AdminPanelKeyboard.buttons()
         finally:
-            await bot.send_message(
-                entity=event.chat_id,
-                message=message,
-                buttons=buttons
-            )
-            raise events.StopPropagation
+            
+            if message:
+                await bot.send_message(
+                    entity=event.chat_id,
+                    message=message,
+                    buttons=buttons
+                )
+                raise events.StopPropagation

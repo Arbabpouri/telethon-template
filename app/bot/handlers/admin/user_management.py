@@ -16,9 +16,10 @@ async def user_management(event: Message) -> None:
     
     async with async_translate(user_id=event.sender_id):
         try:
-            await user_service.delete_user_cache(telegram_user_id=event.sender_id)
-            message = "Default Text"
+            message = None
             buttons = BackToUserManagementKeyboard.buttons()
+
+            await user_service.delete_user_cache(telegram_user_id=event.sender_id)
             
             text: str = str(event.message.message)
             
@@ -73,32 +74,28 @@ async def user_management(event: Message) -> None:
             message = _(Messages.ERROR_IN_PROCESSING)
             buttons = AdminPanelKeyboard.buttons()
         finally:
-            await bot.send_message(
-                entity=event.chat_id,
-                message=message,
-                buttons=buttons
-            )
-            raise events.StopPropagation
+            
+            if message:
+                await bot.send_message(
+                    entity=event.chat_id,
+                    message=message,
+                    buttons=buttons
+                )
+                raise events.StopPropagation
 
 
 async def user_mgmt_get_user_id(event: Message) -> None:
     async with async_translate(user_id=event.sender_id):
         try:
-            user_cache = await user_service.get_user_cache(telegram_user_id=event.sender_id)
-            message = "Default Text"
-            buttons = None
+            message = None
+            buttons = BackToUserManagementKeyboard.buttons()
             
-            if not user_cache:
-                await user_service.delete_user_cache(telegram_user_id=event.sender_id)
-                message = _(Messages.INVALID_COMMAND)
-                buttons = UserManagementKeyboard.buttons()
-                return
+            user_cache = await user_service.get_user_cache(telegram_user_id=event.sender_id)
 
             user_id: str = str(event.message.message)
             
             if not user_id.isdigit():
                 message = _(Messages.INVALID_USER_ID)
-                buttons = BackToUserManagementKeyboard.buttons()
                 return
             
             user_id = int(user_id)
@@ -106,7 +103,6 @@ async def user_mgmt_get_user_id(event: Message) -> None:
             existing_user = await user_service.get_user(telegram_user_id=user_id)
             if not existing_user:
                 message = _(Messages.USER_NOT_EXISTING_WITH_THIS_USER_ID) % {"user_id": user_id}
-                buttons = BackToUserManagementKeyboard.buttons()
                 return
             
             state = user_cache.state
@@ -131,7 +127,6 @@ async def user_mgmt_get_user_id(event: Message) -> None:
             elif state == States.BAN_USER.value:
                 if user_id == event.sender_id:
                     message = _("⚠ You can't ban your self.")
-                    buttons = BackToUserManagementKeyboard.buttons()
                     return
                 
                 banned = await user_service.update_user(telegram_user_id=user_id, is_banned=True)
@@ -141,13 +136,11 @@ async def user_mgmt_get_user_id(event: Message) -> None:
                     buttons = UserManagementKeyboard.buttons()
                     return
                 message = _("❌ Failed to ban user with ID <b>%(user_id)d</b>.") % {"user_id": user_id}
-                buttons = BackToUserManagementKeyboard.buttons()
                 return
 
             elif state == States.UNBAN_USER.value:
                 if user_id == event.sender_id:
                     message = _("⚠ You can't unban your self.")
-                    buttons = BackToUserManagementKeyboard.buttons()
                     return
                 unbanned = await user_service.update_user(telegram_user_id=user_id, is_banned=False)
                 if unbanned:
@@ -156,7 +149,6 @@ async def user_mgmt_get_user_id(event: Message) -> None:
                     buttons = UserManagementKeyboard.buttons()
                     return
                 message = _("❌ Failed to unban user with ID <b>%(user_id)d</b>.") % {"user_id": user_id}
-                buttons = BackToUserManagementKeyboard.buttons()
                 return
 
             elif state == States.INCREASE_USER_BALANCE_GET_USER.value:
@@ -166,7 +158,6 @@ async def user_mgmt_get_user_id(event: Message) -> None:
                     target=user_id,
                 )
                 message = _("💰 Please enter the amount to increase balance for user ID <b>%(user_id)d</b>.") % {"user_id": user_id}
-                buttons = BackToUserManagementKeyboard.buttons()
                 return
 
             elif state == States.DECREASE_USER_BALANCE_GET_USER.value:
@@ -176,13 +167,7 @@ async def user_mgmt_get_user_id(event: Message) -> None:
                     target=user_id
                 )
                 message = _("💸 Please enter the amount to decrease balance for user ID <b>%(user_id)d</b>.") % {"user_id": user_id}
-                buttons = BackToUserManagementKeyboard.buttons()
                 return
-
-            else:
-                await user_service.delete_user_cache(telegram_user_id=event.sender_id)
-                message = _(Messages.INVALID_COMMAND)
-                buttons = UserManagementKeyboard.buttons()
 
         except Exception as e:
             await user_service.delete_user_cache(telegram_user_id=event.sender_id)
@@ -190,12 +175,14 @@ async def user_mgmt_get_user_id(event: Message) -> None:
             message = _(Messages.ERROR_IN_PROCESSING)
             buttons = AdminPanelKeyboard.buttons()
         finally:
-            await bot.send_message(
-                entity=event.chat_id,
-                message=message,
-                buttons=buttons
-            )
-            raise events.StopPropagation
+            
+            if message:
+                await bot.send_message(
+                    entity=event.chat_id,
+                    message=message,
+                    buttons=buttons
+                )
+                raise events.StopPropagation
 
 
 async def balance_update(event: Message) -> None:
@@ -203,27 +190,20 @@ async def balance_update(event: Message) -> None:
     async with async_translate(user_id=event.sender_id):
         try:
             
-            message = "Default Text"
+            message = None
             buttons = BackToUserManagementKeyboard.buttons()
             
             amount: str = str(event.message.message)
             
             if not amount.isdigit():
                 message = _("❌ Amount must be number 💰.")
-                buttons = BackToUserManagementKeyboard.buttons()
                 return
             
             amount: int = int(amount)
             
             user_cache = await user_service.get_user_cache(telegram_user_id=event.sender_id)
             
-            if not user_cache:
-                await user_service.delete_user_cache(telegram_user_id=event.sender_id)
-                message = _(Messages.INVALID_COMMAND)
-                buttons = UserManagementKeyboard.buttons()
-                return
-            
-            elif user_cache.state in (States.INCREASE_USER_BALANCE_GET_AMOUNT.value, States.DECREASE_USER_BALANCE_GET_AMOUNT.value,) and user_cache.target:
+            if user_cache.state in (States.INCREASE_USER_BALANCE_GET_AMOUNT.value, States.DECREASE_USER_BALANCE_GET_AMOUNT.value,) and user_cache.target:
 
                 user = await user_service.get_user(
                     telegram_user_id=int(user_cache.target)
@@ -239,7 +219,6 @@ async def balance_update(event: Message) -> None:
 
                 if not update_balance:
                     message = _("❌ Failed to update user balance. Please try again.")
-                    buttons = BackToUserManagementKeyboard.buttons()
                     return
 
                 await user_service.delete_user_cache(
@@ -291,7 +270,6 @@ async def balance_update(event: Message) -> None:
                 update_balance = await user_service.update_users_balance(amount=new_balance)
                 if not update_balance:
                     message = _("❌ Failed to update balance for all users. Please try again.")
-                    buttons = BackToUserManagementKeyboard.buttons()
                     return
                 
                 await user_service.delete_user_cache(telegram_user_id=event.sender_id)
@@ -324,21 +302,17 @@ async def balance_update(event: Message) -> None:
                 buttons = UserManagementKeyboard.buttons()
                 return
 
-            else:
-                await user_service.delete_user_cache(telegram_user_id=event.sender_id)
-                message = _(Messages.INVALID_COMMAND)
-                buttons = UserManagementKeyboard.buttons()
-                return
-
         except Exception as e:
             await user_service.delete_user_cache(telegram_user_id=event.sender_id)
             logger.error("Error in balance update.", exc_info=e)
             message = _(Messages.ERROR_IN_PROCESSING)
             buttons = AdminPanelKeyboard.buttons()
         finally:
-            await bot.send_message(
-                entity=event.chat_id,
-                message=message,
-                buttons=buttons
-            )
-            raise events.StopPropagation
+            
+            if message:
+                await bot.send_message(
+                    entity=event.chat_id,
+                    message=message,
+                    buttons=buttons
+                )
+                raise events.StopPropagation
