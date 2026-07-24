@@ -87,6 +87,10 @@ class KeyboardCallbackBase(_KeyboardBase, abc.ABC):
 
         for item in parts[2:]:
             k, v = item.split(_CALLBACK_KV_SEP)
+            if v.isdigit():
+                v = int(v)
+            elif v.lower() == 'none':
+                v = None
             payload[k] = v
         
         try:
